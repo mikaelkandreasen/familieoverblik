@@ -8,7 +8,7 @@
 // kun naar nettet svigter. Bump foerst CACHE, naar SHELL-LISTEN selv aendrer
 // sig — altsaa naar en fil kommer til eller falder fra — saa de gamle
 // noegler bliver ryddet af activate-handleren.
-const CACHE = "familieoverblik-shell-v5";
+const CACHE = "familieoverblik-shell-v8";
 const SHELL = [
   "./overblik.html",
   "./config.js",
@@ -22,6 +22,11 @@ const SHELL = [
   "./syntaks/import.js",
   "./syntaks/async.js",
   "./sidemenu.js",
+  "./saem.css",
+  "./fonter/saem-normal-regular.woff",
+  "./fonter/saem-normal-bold.woff",
+  "./fonter/saem-normal-italic.woff",
+  "./fonter/saem-hand.woff",
   "./browser.html",
   "./manifest.webmanifest",
   "./icons/icon-192.png",

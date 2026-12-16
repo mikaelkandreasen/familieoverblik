@@ -5,6 +5,7 @@ name: familieoverblik-frameo
 services:
   frameo:
     image: ${FAMILIE_REGISTER:?Sæt FAMILIE_REGISTER}/familieoverblik-frameo:${FAMILIE_VERSION:-3}
+    pull_policy: always            # Redeploy henter altid det nyeste billede (ellers kan Dockhand genstarte det gamle)
     environment:
       FRAMEO_IP: ${FRAMEO_IP:?Sæt FRAMEO_IP til rammens adresse}
       FRAMEO_STI: ${FRAMEO_STI:-/sdcard/Frameo}

@@ -15,6 +15,7 @@ name: familieoverblik
 services:
   web:
     image: ${FAMILIE_REGISTER:?Sæt FAMILIE_REGISTER, fx ghcr.io/dit-github-brugernavn}/familieoverblik-web:${FAMILIE_VERSION:-3}
+    pull_policy: always            # Redeploy henter altid det nyeste billede (ellers kan Dockhand genstarte det gamle)
     # Bundet til NUC'ens LAN-adresse, hvis du sætter FAMILIE_LAN_IP. Lav ALDRIG en port-forward i routeren til porten.
     ports: ["${FAMILIE_LAN_IP:-0.0.0.0}:${FAMILIE_PORT:-8085}:80"]
     environment:
@@ -26,6 +27,7 @@ services:
   # Henter vejr, kalendere, tegneserie m.m. hver time
   cron:
     image: ${FAMILIE_REGISTER}/familieoverblik-cron:${FAMILIE_VERSION:-3}
+    pull_policy: always            # Redeploy henter altid det nyeste billede (ellers kan Dockhand genstarte det gamle)
     depends_on: [web]
     environment:
       TZ: ${TZ:-Europe/Copenhagen}
@@ -37,6 +39,7 @@ services:
   #   aula --username DIT-MITID-BRUGERNAVN login
   aula:
     image: ${FAMILIE_REGISTER}/familieoverblik-aula:${FAMILIE_VERSION:-3}
+    pull_policy: always            # Redeploy henter altid det nyeste billede (ellers kan Dockhand genstarte det gamle)
     depends_on: [web]
     environment:
       TZ: ${TZ:-Europe/Copenhagen}
@@ -50,6 +53,7 @@ services:
   # Batteriniveau fra din Hyundai (login udfyldes under Opsætning → Familie og forbindelser)
   bil:
     image: ${FAMILIE_REGISTER}/familieoverblik-bil:${FAMILIE_VERSION:-3}
+    pull_policy: always            # Redeploy henter altid det nyeste billede (ellers kan Dockhand genstarte det gamle)
     depends_on: [web]
     environment:
       TZ: ${TZ:-Europe/Copenhagen}

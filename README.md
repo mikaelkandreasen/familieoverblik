@@ -78,7 +78,7 @@ Du skal bruge: en server med Docker (en lille mini-pc er nok) og [Dockhand](http
 
 ## Status
 
-**Tidlig udgave (version 3.x).** Det kører hos én familie siden november 2026 (Docker på en mini-pc, styret med Dockhand). Koden er afprøvet med **625 automatiske Python-prøver og 1.454 JavaScript-prøver**. Her er, hvad der er prøvet i virkeligheden, og hvad der kun er prøvet med simuleringer:
+**Tidlig udgave (version 3.x).** Det kører hos én familie siden november 2026 (Docker på en mini-pc, styret med Dockhand). Koden er afprøvet med **652 automatiske Python-prøver og 1.518 JavaScript-prøver**. Her er, hvad der er prøvet i virkeligheden, og hvad der kun er prøvet med simuleringer:
 - **Aula:** MitID-login og hentning af skema og ugebreve er **prøvet af én familie mod Aula selv**. Det bruger et uofficielt bibliotek, og Aulas login kan ændre sig, så det er den mest skrøbelige del. Skemaet læses ud af ugebrevets tabel; det er kørt, men ikke kontrolleret mod alle klassers breve. Kantinens menu (hentes fra Aulas opslag) virker hos den familie.
 - **Kun prøvet med simuleringer:** gentagne aftaler i kalendere, læsning af en tømmekalender med kun symboler, åben visning og totrinsbekræftelse. Selve PHP, Apache og Docker er ikke kørt i testmiljøet, så der kan være fejl, som prøverne ikke ser.
 - Tjenester som Hyundai, Strava og Open-Meteo kan ændre sig og dermed bryde en del af løsningen.
@@ -106,3 +106,5 @@ Bygget i samarbejde med [Claude](https://www.anthropic.com/claude) (Anthropic). 
 ## Licens
 
 **Open source under [MIT-licensen](LICENSE)**: du må bruge, ændre og dele det frit, også til andet end familiebrug, så længe licensteksten følger med. Der er ingen garanti. Bibliotekerne, løsningen bruger, og vilkårene hos de tjenester, den kontakter, står i [THIRD_PARTY.md](THIRD_PARTY.md).
+
+**Design:** SAEM-udseendet (`saem.css` og farvesættene) er ikke MIT, men proprietært; se [LICENSE-DESIGN.md](LICENSE-DESIGN.md). Skrifterne er under SIL Open Font License 1.1.

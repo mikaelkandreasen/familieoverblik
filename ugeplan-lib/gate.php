@@ -18,6 +18,8 @@ const GATE_TOKEN = '__GATE_TOKEN__';
 // kun disse scripts og kun disse handlinger. Alt, der ændrer noget, og alt andet (indstillinger, sikkerhedskopi, wifi, kalendere, oversættelse) kræver stadig cookien.
 // Sættes ved opstart ud fra indstillingen («ja» eller «nej»).
 const GATE_AABEN_VISNING = '__AABEN_VISNING__';
+// Hvilke funktioner der er åbne (Opsætning → Login og sikkerhed → «Hvad må ses uden PIN?»), kommasepareret. Sættes ved opstart. Bil og Strava er lukket som standard.
+const GATE_AABNE_FUNKTIONER = '__AABNE_FUNKTIONER__';
 const GATE_AABNE_LAESNINGER = [
     'vejr.php' => [''], 'tema.php' => [''], 'joke.php' => [''], 'elpris.php' => [''], 'bil.php' => [''], 'info.php' => [''], 'sprog.php' => [''],
     'tegneserie.php' => ['', 'dag', 'historik'], 'strava.php' => ['aktiviteter'], 'indkob.php' => ['items'], 'billeder.php' => ['liste', 'hent'],
@@ -35,7 +37,9 @@ function gate_aaben_laesning(): bool
 {
     if (GATE_AABEN_VISNING !== 'ja') return false;
     if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) return false;
-    $tilladt = GATE_AABNE_LAESNINGER[basename((string)($_SERVER['SCRIPT_NAME'] ?? ''))] ?? null;
+    $script = basename((string)($_SERVER['SCRIPT_NAME'] ?? ''));
+    if (strpos(',' . GATE_AABNE_FUNKTIONER . ',', ',' . preg_replace('/\.php$/', '', $script) . ',') === false) return false;
+    $tilladt = GATE_AABNE_LAESNINGER[$script] ?? null;
     return $tilladt !== null && in_array((string)($_GET['action'] ?? ''), $tilladt, true);
 }
 
@@ -46,7 +50,7 @@ function gate_ok(): bool
 }
 
 // ─── Forkerte koder ────────────────────────────────────────────────
-// Fire cifre er 10.000 muligheder. Uden en grænse prøver et script dem alle
+// En kode på seks cifre er 1.000.000 muligheder (tidligere fire: 10.000). Uden en grænse prøver et script dem alle
 // på få minutter — og med Kalendere-dialogen giver koden nu også lov til at
 // ændre, hvilke kalendere webhotellet henter. Grænsen er sat højt nok til,
 // at et barn der taster forkert, ikke spærrer resten af familien (samme

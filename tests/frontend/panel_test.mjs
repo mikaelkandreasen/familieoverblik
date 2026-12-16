@@ -2,7 +2,7 @@ import fs from "fs";
 const ROD = new URL("../../", import.meta.url).pathname;
 const T=[]; const t=(n,ok,x="")=>{T.push(ok);console.log(ok?"ok  ":"FEJL",n,ok?"":x)};
 const tick = () => new Promise(r => setImmediate(r));
-const blok = fs.readFileSync("/tmp/temaov3_block.js", "utf8") + "; return { lysPaaMoerk, afledPanelFarver, temaAnvend, hentTema, kontrastFor, TEMA_AFLEDT, TEMA_NOEGLER };";
+const blok = fs.readFileSync("/tmp/temaov3_block.js", "utf8") .replace("\ntemaValgAnvend(temaValg, false);\n", "\n") + "; return { lysPaaMoerk, afledPanelFarver, temaAnvend, hentTema, kontrastFor, TEMA_AFLEDT, TEMA_NOEGLER };";
 function bygg(svar){
   const props = {}; const lager = {};
   const document = { documentElement: { style: { setProperty: (k, v) => { props[k] = v; }, removeProperty: k => { delete props[k]; } } } };
@@ -33,11 +33,6 @@ t("fjernes en personfarve, fjernes både den og de afledte (så standarden gæld
 B.temaAnvend({});
 t("tom tema fjerner alt", Object.keys(props).length === 0);
 t("TEMA_AFLEDT har 24 navne, --pk-1 til --pk-12 og --pp-1 til --pp-12", B.TEMA_AFLEDT.length === 24 && new Set(B.TEMA_AFLEDT).size === 24 && B.TEMA_AFLEDT.includes("--pk-12") && B.TEMA_AFLEDT.includes("--pp-1"));
-// hentTema gemmer de afledte i browseren (så siden ikke blinker)
-const h = bygg({ ok: true, json: async () => ({ vars: { "--p-2": "#784078" } }) });
-await h.a.hentTema(); await tick();
-const gemt = JSON.parse(h.lager["familieoverblik-tema"]).vars;
-t("hentTema gemmer valgte og afledte farver i browseren, og anvender dem", gemt["--p-2"] === "#784078" && gemt["--pk-2"] === "#784078" && /^#[0-9a-f]{6}$/.test(gemt["--pp-2"]) && h.props["--pp-2"] === gemt["--pp-2"], JSON.stringify(gemt));
 // CSS
 const html = fs.readFileSync(ROD + "public_html/overblik.html", "utf8");
 const regel = sel => { let i = html.indexOf(sel); while (i >= 0 && !html.slice(i, html.indexOf("}", i)).includes("--p-1:")) i = html.indexOf(sel, i + 1); return html.slice(i, html.indexOf("}", i)); };

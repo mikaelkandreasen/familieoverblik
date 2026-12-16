@@ -90,7 +90,7 @@ Alt andet (Hyundai, Strava, Microsoft To Do, FotMob, elpris, kalendere, vejr, jo
 
 Dine data bliver. Webcontaineren skriver siderne og konfigurationen ud igen ved hver start.
 
-**Sikkerhedskopi før en opdatering:** Opsætning → Sikkerhedskopi → **Hent sikkerhedskopi**. Filen indeholder **nøgler og PIN-kode**: gem den som en adgangskode.
+**Sikkerhedskopi før en opdatering:** Opsætning → Sikkerhedskopi → **Hent sikkerhedskopi**. Filen indeholder **nøgler og PIN-kode**: gem den som en adgangskode. Vil du have den krypteret, skriv et kodeord (mindst 8 tegn) og tryk **Hent krypteret sikkerhedskopi**; ved gendannelse skrives kodeordet i feltet, før du vælger filen. Mister du kodeordet, kan filen ikke åbnes.
 
 ## 3. Flyt fra version 2.x
 
@@ -257,6 +257,8 @@ Kortet «Tømning» vises på forsiden.
 
 **Gamle Android-enheder:** Siderne kræver cirka Chrome 85. Android 5.1 kan højst få Chrome 95 (og Android System WebView 95). Find versionen i `chrome://version`. Er den under 85, skal siderne bygges om (se BACKLOG.md).
 
+**SAEM-udseende (3.18.0):** Vælg «Sider ▾» → Udseende → «SAEM» eller «SAEM mørk» på den enhed, du vil have det på (eller Tema nederst på oversigten). Det giver SAEMs farver, skrifter og menu på alle sider. «Som opsat» går tilbage til de farver, du har sat under Opsætning → Farver. Er du på en server med egen `.htaccess`, skal `font-src 'self'` stå i den (ellers vises skrifterne ikke).
+
 ## 10. Hvad der er afprøvet, og hvad der ikke er
 
 Afprøvet her (uden Docker og uden PHP, som ikke findes i min sandkasse):
@@ -267,6 +269,6 @@ Afprøvet her (uden Docker og uden PHP, som ikke findes i min sandkasse):
 - Compose, workflow og Dockerfiles som tekst: at de peger på filer, der findes, og passer sammen. 39 prøver.
 - Guiden, indstillingerne og sikkerhedsindstillingerne mod en simuleret server (personrækker, fødselsdage, nøgler, sikkerhedskopi, QR-kode og gendannelseskoder): 94 prøver.
 - **Backlog:** hele logikken som en rigtig proces (oprettelse, ændring, stemmer, kommentarer, sletning, import, eksport, grænser, samtidige skrivninger og beskyttelse mod regnearksformler): 34 prøver, og selve siden (filtre, sortering, at alt skrevet escapes, hele forløbet): 51 prøver.
-- **Alle sidernes JavaScript** (layout, opsætningstræ, tømning, vejr, joke, vælger, tema, backlog, elpris, pauseskærm, guide, fødselsdage, farver og meget mere): 1454 prøver. De kører også i GitHub-workflowet og er afprøvet i fem tidszoner.
+- **Alle sidernes JavaScript** (layout, opsætningstræ, tømning, vejr, joke, vælger, tema, backlog, elpris, pauseskærm, guide, fødselsdage, farver og meget mere): 1518 prøver. De kører også i GitHub-workflowet og er afprøvet i fem tidszoner.
 
 **Ikke afprøvet:** selve `docker build`, GitHub-workflowet, at Dockhand kan hente fra ghcr.io og starte stakken, **al PHP** (`login.php`, `totp.php`, `instans.php`, `sikkerhedskopi.php`, `backlog.php`) og Dockhands terminal til MitID-login. For PHP er kun den logik, der ligger i Python, afprøvet. Selve PHP-filerne er gennemlæst og kontrolleret som tekst (parenteser, at de bruger samme formler som den afprøvede model, at cookien kun sættes ét sted). **Test login med totrinsbekræftelse, før du stoler på det:** slå det til, åbn siden i et privat vindue, og prøv både PIN og kode, en forkert kode, en gendannelseskode og «husk enhed».

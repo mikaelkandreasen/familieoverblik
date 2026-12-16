@@ -60,17 +60,36 @@ r = kor(e, "anvend", stdin=json.dumps({"adgang": "aaben_visning"}).encode()); ko
 t("«aaben_visning» kan slås til, vises i indstillingerne, og gate.php siger «ja»", r.returncode == 0 and js(kor(e, "laes"))["adgang"] == "aaben_visning" and "const GATE_AABEN_VISNING = 'ja';" in L(f"{LIB}/gate.php"), (r.stdout + r.stderr).decode()[-300:])
 t("åben visning, uden cookie: roden går til forsiden (302), og forsiden og vælgeren er åbne", afgoer(åben, "") == ("R302", "overblik.html") and afgoer(åben, "overblik.html") == "pass" and afgoer(åben, "vaelger.html") == "pass")
 t("åben visning, uden cookie: indstillinger, billeder-siden, gæste-wifi og backlog kræver stadig PIN (sendes til login)", all(afgoer(åben, s)[0] == "intern" and afgoer(åben, s)[1] == f"login.php?to={s}" for s in ("index.html", "billeder.html", "gaest-wifi.html", "backlog.html")), [afgoer(åben, s) for s in ("index.html", "billeder.html")])
-LAES = ("vejr", "tema", "joke", "elpris", "bil", "info", "sprog", "tegneserie", "strava", "indkob", "billeder")
+LAES = tuple(B.AABEN_STANDARD)                                   # standard: alt undtagen bil og strava
+LAES_ALLE = tuple(B.AABNE_PHP)
 t("åben visning, uden cookie: de scripts, forsiden bruger, kan LÆSES (GET og HEAD), men ikke skrives (POST, PUT, DELETE giver 403)", all(afgoer(åben, f"{n}.php", m) == "pass" for n in LAES for m in ("GET", "HEAD")) and all(afgoer(åben, f"{n}.php", m) == "F" for n in LAES for m in ("POST", "PUT", "DELETE", "PATCH")))
 t("åben visning: config.js kan læses uden PIN (forsiden skal bruge nøglen), men ikke skrives", afgoer(åben, "config.js") == "pass" and afgoer(åben, "config.js", "POST") == "F")
 t("åben visning: alt andet kræver stadig PIN-cookien, uanset metode (kalendere, wifi, oversættelse, sikkerhedskopi, totrinsbekræftelse, backlog)", all(afgoer(åben, f"{n}.php", m) == "F" for n in ("kalendere", "wifi", "oversaet", "sikkerhedskopi", "totp", "backlog") for m in ("GET", "POST")))
 t("åben visning, med cookie: alt virker som før", all(afgoer(åben, s, cookie=c_ok) == "pass" for s in SIDER) and all(afgoer(åben, f"{n}.php", m, c_ok) == "pass" for n in PHP_COOKIE for m in ("GET", "POST")) and afgoer(åben, "config.js", "POST", c_ok) == "pass")
 t("åben visning: de forbudte filtyper er stadig forbudt", all(afgoer(åben, f) == "F" for f in ("CHANGELOG.md", "x.py", "overblik.html.bak", "ugeplan-data/private/instans.json")))
-t("kun reglerne for forsiden er ændret: åben og lukket .htaccess adskiller sig præcis ved side-reglen, de 11 læsninger og config.js", len(åben.split("\n")) - len(lukket.split("\n")) == 3 + 12 and åben.count("RewriteCond %{REQUEST_METHOD} !^(GET|HEAD)$") == 12, (len(åben.split("\n")), len(lukket.split("\n"))))
+t("kun reglerne for forsiden er ændret: åben og lukket .htaccess adskiller sig præcis ved side-reglen, de 9 læsninger og config.js", len(åben.split("\n")) - len(lukket.split("\n")) == 3 + 10 and åben.count("RewriteCond %{REQUEST_METHOD} !^(GET|HEAD)$") == 10, (len(åben.split("\n")), len(lukket.split("\n"))))
+# ── åben visning pr. funktion ──
+t("standarden holder bil og Strava lukket (PIN kræves), og resten er åbent", "bil" not in LAES and "strava" not in LAES and len(LAES) == 9 and all(afgoer(åben, f"{n}.php") == "F" for n in ("bil", "strava")))
+alle_aaben = B.aaben_visning_htaccess(lukket, LAES_ALLE)
+t("hver funktion kan slås til: med alle åbne kan også bil og Strava læses, men ikke skrives", all(afgoer(alle_aaben, f"{n}.php") == "pass" and afgoer(alle_aaben, f"{n}.php", "POST") == "F" for n in LAES_ALLE))
+ingen = B.aaben_visning_htaccess(lukket, ())
+t("ingen funktioner åbne: kun forsiden og config.js er åbne, alle scripts kræver PIN", all(afgoer(ingen, f"{n}.php") == "F" for n in LAES_ALLE) and afgoer(ingen, "overblik.html") == "pass" and afgoer(ingen, "config.js") == "pass")
+enkelt = B.aaben_visning_htaccess(lukket, ("vejr",))
+t("én funktion åben: kun den kan læses uden PIN", afgoer(enkelt, "vejr.php") == "pass" and all(afgoer(enkelt, f"{n}.php") == "F" for n in LAES_ALLE if n != "vejr"))
+t("valideringen: kun kendte navne, rækkefølge og dubletter ordnes, skrald afvises", B.valider_aaben_funktioner(["vejr", "tema", "vejr"]) == ["vejr", "tema"])
+def afvist(x):
+    try: B.valider_aaben_funktioner(x); return False
+    except B.Fejl: return True
+t("valideringen afviser ukendte navne, «constructor», tekst i stedet for liste og tal i listen", afvist(["xyz"]) and afvist(["constructor"]) and afvist("vejr") and afvist([1]) and afvist(None))
+r = kor(e, "anvend", stdin=json.dumps({"adgang": "aaben_visning", "aaben_funktioner": ["vejr", "bil"]}).encode()); kor(e, "render")
+g = L(f"{LIB}/gate.php"); ht = L(f"{H}/.htaccess")
+t("valget gemmes, vises i indstillingerne, og gate.php og .htaccess følger det", r.returncode == 0 and js(kor(e, "laes"))["aaben_funktioner"] == ["vejr", "bil"] and "const GATE_AABNE_FUNKTIONER = 'vejr,bil';" in g and afgoer(ht, "bil.php") == "pass" and afgoer(ht, "joke.php") == "F")
+t("en ugyldig liste afvises og ændrer ingenting", kor(e, "anvend", stdin=json.dumps({"aaben_funktioner": ["xyz"]}).encode()).returncode == 1 and js(kor(e, "laes"))["aaben_funktioner"] == ["vejr", "bil"])
+kor(e, "anvend", stdin=json.dumps({"adgang": "aaben_visning"}).encode()); kor(e, "render")
 # gate.php: nøjagtig den samme liste som .htaccess og opstarten
 gsrc = L(f"{LIB}/gate.php")
 tabel = dict((m.group(1), [x for x in re.findall(r"'([^']*)'", m.group(2))]) for m in re.finditer(r"'([a-z]+\.php)' => \[([^\]]*)\]", gsrc[gsrc.index("GATE_AABNE_LAESNINGER"):gsrc.index("/** Har browseren")]))
-t("listen over åbne læsninger i gate.php indeholder præcis de scripts, .htaccess åbner og bootstrap.AABNE_PHP kender", set(tabel) == {f"{n}.php" for n in LAES} == {f"{n}.php" for n in B.AABNE_PHP}, sorted(tabel))
+t("listen over åbne læsninger i gate.php indeholder præcis de scripts, .htaccess åbner og bootstrap.AABNE_PHP kender", set(tabel) == {f"{n}.php" for n in LAES_ALLE} == {f"{n}.php" for n in B.AABNE_PHP}, sorted(tabel))
 # PHP-reglen (spejlet): gate_aaben_laesning
 def php_aaben(aaben, metode, script, action):
     if aaben != "ja": return False

@@ -12,7 +12,7 @@
 
 declare(strict_types=1);
 
-// Familiens fælles kode. Ikke tænkt som en stærk hemmelighed (4 cifre) —
+// Familiens fælles kode. Ikke tænkt som en stærk hemmelighed (seks cifre) —
 // formålet er at stoppe et tilfældigt opsnappet link, ikke et målrettet angreb.
 const SITE_PIN = '__PIN__';
 

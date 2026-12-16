@@ -26,7 +26,7 @@ function store_valid_path(string $path): bool
         $wk = (int)substr($path, -2);
         return $wk >= 1 && $wk <= 53;
     }
-    return (bool)preg_match('#^settings/(recurring|birthdays|markets|weather|dated|important|notes|affald|visning|vaelger)$#', $path);
+    return (bool)preg_match('#^settings/(recurring|birthdays|markets|weather|dated|important|notes|affald|visning|vaelger|kalenderstatus)$#', $path);
 }
 
 function store_file(string $path): string

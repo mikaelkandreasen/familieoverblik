@@ -3,7 +3,8 @@
  * sikkerhedskopi.php — hent og gendan en sikkerhedskopi af alle data (version 3).
  *
  *   GET  sikkerhedskopi.php   hent en tar.gz med data, billeder, indstillinger og nøgler (ikke cachen)
- *   POST sikkerhedskopi.php   (multipart, felt «fil») gendan fra en tar.gz eller zip, også en zip af version 2's ugeplan-data-mappe
+ *   POST sikkerhedskopi.php   (multipart, felt «fil») gendan fra en tar.gz, zip eller krypteret fil (felt «kode» = kodeordet), også en zip af version 2's ugeplan-data-mappe
+ *   POST sikkerhedskopi.php   (uden «fil», med felt «kode») hent en KRYPTERET sikkerhedskopi (AES-256-GCM). Kodeordet sendes i brødteksten og gives videre i miljøet, aldrig i adressen eller som argument.
  *
  * Filen indeholder nøgler og PIN-kode (private/instans.json). Behandl den som en adgangskode. Begge kræver nøgle OG PIN-cookie.
  * Selve arbejdet (sikker udpakning, afvisning af farlige stier, validering af indstillinger) ligger i bootstrap.py.
@@ -37,22 +38,39 @@ if (!is_file(SK_BOOTSTRAP)) sk_fail(500, 'bootstrap.py findes ikke. Kører du we
 @set_time_limit(900);
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-if ($method === 'GET') {
-    $p = proc_open(['python3', SK_BOOTSTRAP, 'backup'], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+/** Starter bootstrap.py med kodeordet (hvis der er et) i miljøet. */
+function sk_start(array $args, ?string $kode, array &$pipes)
+{
+    $env = $kode !== null && $kode !== '' ? array_merge(getenv(), ['FO_KODEORD' => $kode]) : null;
+    return proc_open(array_merge(['python3', SK_BOOTSTRAP], $args), [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null, $env);
+}
+/** Sender sikkerhedskopien. Svarer først, når de første bytes er der (så en fejl, fx et for kort kodeord, kan meldes som fejl i stedet for en tom fil). */
+function sk_send(?string $kode, string $filnavn, string $type): never
+{
+    $p = sk_start(['backup'], $kode, $pipes);
     if (!is_resource($p)) sk_fail(500, 'Kunne ikke starte sikkerhedskopien.');
-    header('Content-Type: application/gzip');
-    header('Content-Disposition: attachment; filename="familieoverblik-sikkerhedskopi-' . date('Ymd-Hi') . '.tar.gz"');
+    $foerste = (string)fread($pipes[1], 8192);
+    if ($foerste === '') {
+        $fejl = trim((string)stream_get_contents($pipes[2])); fclose($pipes[1]); fclose($pipes[2]); proc_close($p);
+        $j = json_decode($fejl, true);
+        sk_fail(400, is_array($j) && isset($j['fejl']) ? (string)$j['fejl'] : 'Sikkerhedskopien kunne ikke laves.');
+    }
+    header('Content-Type: ' . $type);
+    header('Content-Disposition: attachment; filename="' . $filnavn . '"');
     header('Cache-Control: no-store');
-    fpassthru($pipes[1]); fclose($pipes[1]); fclose($pipes[2]);
+    echo $foerste; fpassthru($pipes[1]); fclose($pipes[1]); fclose($pipes[2]);
     proc_close($p);
     exit;
 }
+if ($method === 'GET') sk_send(null, 'familieoverblik-sikkerhedskopi-' . date('Ymd-Hi') . '.tar.gz', 'application/gzip');
 if ($method !== 'POST') sk_fail(405, 'kun GET og POST');
+$kode = isset($_POST['kode']) ? (string)$_POST['kode'] : '';
 $f = $_FILES['fil'] ?? null;
+if ($f === null && $kode !== '') sk_send($kode, 'familieoverblik-sikkerhedskopi-' . date('Ymd-Hi') . '.fokrypt', 'application/octet-stream');
 if (!is_array($f) || ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file((string)$f['tmp_name']) || (int)$f['size'] < 1) {
     sk_fail(400, 'Der kom ingen fil med, eller den var for stor (højst ca. 2 GB).');
 }
-$p = proc_open(['python3', SK_BOOTSTRAP, 'gendan', (string)$f['tmp_name']], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+$p = sk_start(['gendan', (string)$f['tmp_name']], $kode, $pipes);
 if (!is_resource($p)) sk_fail(500, 'Kunne ikke starte gendannelsen.');
 $ud = (string)stream_get_contents($pipes[1]); fclose($pipes[1]); fclose($pipes[2]);
 $kode = proc_close($p);

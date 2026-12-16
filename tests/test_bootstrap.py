@@ -27,7 +27,7 @@ t("første start lykkes og skriver opsætningskoden i loggen", r.returncode == 0
 ins = json.loads(L(f"{D}/private/instans.json"))
 t("instans.json: tokens, PIN, kode og standardværdier", all(len(ins["tokens"][k]) == 40 for k in ("read", "write", "cron", "gate")) and len(set(ins["tokens"].values())) == 4 and re.fullmatch(r"\d{6}", ins["pin"]) and re.fullmatch(r"[A-Z2-9]{8}", ins["opsaetningskode"]) and ins["opsat"] is False and ins["sted"]["tidszone"] == "Europe/Copenhagen")
 t("instans.json har rettighed 660 (ikke læsbar for andre)", oct(os.stat(f"{D}/private/instans.json").st_mode & 0o777) == "0o660")
-alle = [os.path.join(r_, f) for r_, _, fs in os.walk(tmp) for f in fs if not f.endswith(".png")]
+alle = [os.path.join(r_, f) for r_, _, fs in os.walk(tmp) for f in fs if not f.endswith((".png", ".woff"))]
 tekst = {p: L(p) for p in alle if "skabelon" not in p and not p.endswith("instans.json")}
 t("ingen pladsholdere (__READ_TOKEN__ osv.) er tilbage i de renderede filer", not [p for p, x in tekst.items() if re.search(r"__(READ|WRITE|CRON|GATE)_TOKEN__|__PIN__|__API_BASE__", x)], [p for p, x in tekst.items() if re.search(r"__(READ|WRITE|CRON|GATE)_TOKEN__|__PIN__", x)][:3])
 t("nøglerne er sat ind rigtige steder", ins["tokens"]["read"] in L(f"{H}/config.js") and f"'{ins['tokens']['read']}'" in L(f"{B}/config.php") and ins["tokens"]["gate"] in L(f"{B}/gate.php") and ins["tokens"]["gate"] in L(f"{H}/.htaccess") and f"'{ins['pin']}'" in L(f"{H}/login.php"))

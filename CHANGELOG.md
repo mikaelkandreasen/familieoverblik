@@ -16,6 +16,119 @@ dine data og indstillinger. Se afsnittet «Versioner og opdatering» i `LOKAL-GU
 > Udgaverne **1.0.0 til 1.8.0** blev ikke udgivet enkeltvis. De er samlet bagud ud fra rækkefølgen, funktionerne
 > blev bygget i (november 2026). Fra 2.0.0 skrives hver udgave her, når den laves.
 
+## [3.20.2] – 2026-12-16
+
+**Opdatering fra 3.20.x:** læg filerne ind i repoet og push (GitHub Desktop). Når Actions er grøn, tryk Redeploy i Dockhand. **Én gang:** hvis din stack i Dockhand er en kopi af `compose.yaml` (ikke hentet fra repoet), skal den nye `compose.yaml` ind dér.
+
+### Nyt
+- **Redeploy henter altid det nyeste billede** (`pull_policy: always` i `compose.yaml` og `compose-frameo.yaml`). Du behøver ikke trykke Pull først: push, vent på grøn kørsel i Actions, Redeploy.
+
+## [3.20.1] – 2026-12-16
+
+**Opdatering fra 3.20.0:** læg filerne ind i repoet og push. **Kopiér også `github-workflow/billeder.yml` til `.github/workflows/billeder.yml`**, hvis du ikke pusher mappen `.github` (GitHub Desktop tager den med; en browser-upload gør ikke).
+
+### Nyt
+- **Billederne bygges automatisk**, når du pusher til `main`. Ændringer, der kun rører dokumenter (`*.md`, `docs/`, `backlog-*.json`, licensfiler), bygger ikke. Et nyt push afbryder en igangværende kørsel. Som før bygges også ved udgave-tag, hver mandag nat og med Run workflow. Dockhand henter stadig selv: tryk Pull/Redeploy, når kørslen er grøn.
+
+## [3.20.0] – 2026-12-16
+
+**Opdatering fra 3.19.x:** upload filerne (eller læg dem ind via GitHub Desktop, så `.github` kommer med), kør Actions → Byg billeder → Run workflow, tryk Redeploy, og genindlæs siderne to gange.
+
+Udgaven kommer af reviewet mod SAEM-skillerne. Beslutning: **SAEM er appens eneste udseende, i lys og mørk, og appen eksponeres aldrig mod internettet.**
+
+### Ændret
+- **SAEM i lys og mørk er det eneste udseende.** Standard er «Følg enheden» (skifter med enhedens lys/mørk-indstilling); Opsætning → Denne enhed → Udseende og «Udseende» nederst på forsiden har kun tre valg: følg enheden, lys, mørk. Gamle valg (Standard, Varm, Mørk, Høj kontrast) bliver til «Følg enheden».
+- **Farverne ligger i `saem.css`** (genereret ud fra `tema-forvalg.js` af `vaerktoej/saem_farver.mjs`, med `!important`), så de gælder på alle sider uanset hvad der er gemt. **Opsætning → Farver har ingen virkning længere** (der står en note); serverens `tema.php` bruges ikke.
+- **Ingen Google Fonts:** kaldene er fjernet fra `index.html` og `overblik.html` og fra CSP. Siden henter ikke noget fra Google.
+- **Ingen skygger:** menuens skygge og markeringen af den aktuelle side er erstattet af linjer. Mørkt kort er nu `#122B4D` (brandguidens værdi).
+- Primærknappen er guld med navy tekst i mørk tilstand.
+- Browserbjælkens farve følger lys/mørk. Cachen i service workeren er hævet til v8.
+
+### Nyt
+- **`LICENSE-DESIGN.md`:** designet er proprietært (kode stadig MIT). `LICENSE` og begge README'er henviser dertil, og `saem.css` har copyright-linje. Der står ingen personnavne i filerne.
+
+### Bevidst afvigelse fra brandguiden
+Accentfarven i SAEM lys er `#7d5f26`, ikke `#8A6A2F`: den sidste giver kun 4,2 : 1 på sand og tonede flader, så den klarer ikke WCAG AA dér. De tolv personfarver er ikke i brandpaletten (der skal bruges tolv, der kan skelnes). Skillens farvetjek melder derfor stadig fund i `saem.css`.
+
+### Ikke afprøvet
+Forsiden med rigtige data i lys og mørk, Android-tabletten og iPhone. Kun `backlog.html` er set i en rigtig browser (lys og mørk efter enheden).
+
+### Prøver
+652 Python og 1518 JavaScript, alle grønne (også i tre tidszoner). Nyt: farvesættene i `saem.css` er ens med `tema-forvalg.js`, ingen skygger og ingen eksterne skrifter, designlicensen er på plads.
+
+## [3.19.0] – 2026-12-14
+
+**Opdatering fra 3.18.x:** upload filerne, kør Actions → Byg billeder → Run workflow (webbilledet får en ny pakke, `python3-cryptography`), tryk Redeploy, og genindlæs siderne to gange. **Ændring:** hvis du bruger åben visning, er Bil og Strava nu lukket (PIN kræves); kryds dem af under Opsætning → Login og sikkerhed, hvis de skal være åbne.
+
+### Nyt
+- **Udseende ét sted:** Opsætning → Denne enhed → Udseende (Som opsat, Standard, Varm, Mørk, Høj kontrast, SAEM, SAEM mørk). Menuen «Sider» har kun et link dertil, og forsidens Tema-liste virker som før med de samme nøgler.
+- **Åben visning pr. funktion:** under Login og sikkerhed vælger du, hvad der må ses uden PIN (vejr, tema, vittighed, elpris, bil, info, sprog, tegneserie, Strava, indkøb, billeder). **Bil og Strava er slået fra som standard.** Alt kan kun læses, aldrig ændres, og kræver stadig PIN til alt andet.
+- **Krypteret sikkerhedskopi:** Opsætning → Sikkerhedskopi → «Hent krypteret sikkerhedskopi» med et kodeord (mindst 8 tegn). AES-256-GCM, kodeord via scrypt, blokvis (store billedsamlinger), og en ændret, afkortet eller forkert-kodet fil afvises, før noget lægges ind. Kodeordet sendes i brødteksten og i miljøet, aldrig i adressen. Mister du kodeordet, kan filen ikke åbnes.
+- **Kalender, der ikke kan hentes, i statusbåndet:** hent.php skriver navnene (aldrig adresser) i `settings/kalenderstatus`, og forsiden viser «Kalenderen «Holdsport» kunne ikke hentes …».
+
+### Ikke bygget (ærligt)
+- **Login pr. enhed (to trin):** kræver, at Apache-reglerne i `htaccess.txt` afløses af en PHP-kontrol før siderne. Det kan ikke prøves uden PHP og Apache, og en fejl låser dig ude. Venter til det kan prøves på serveren trin for trin.
+- **Opdeling af overblik.html i moduler:** de rene dele er allerede skåret ud og prøvet via markører. En rigtig opdeling kræver browserprøver, jeg ikke har her. Tages ét stykke ad gangen.
+
+### Afprøvet kun som tekst/simulering
+PHP (`sikkerhedskopi.php`, `gate.php`, `hent.php`), Apache-reglerne (tolket af en lille tolker) og webbilledet med `python3-cryptography` er ikke kørt. Kryptering, gendannelse og reglerne er prøvet som rigtige Python-processer.
+
+### Prøver
+652 Python og 1524 JavaScript, alle grønne (også i tre tidszoner).
+
+## [3.18.2] – 2026-12-13
+
+**Opdatering fra 3.18.x:** upload filerne, kør Actions → Byg billeder → Run workflow, tryk Redeploy, og genindlæs siderne to gange.
+
+### Nyt
+- **Spring til indhold** på alle sider med menuen «Sider» (opsætning, backlog, vælger, billeder, gæste-wifi), ikke kun forsiden.
+- **Browserbjælkens farve følger temaet** (theme-color): Android og den installerede app får temaets panelfarve i stedet for fast grøn.
+- **Offline med SAEM:** skrifterne og stilarket er med i service workerens skal (cache v7), så SAEM-udseendet også virker uden net.
+
+### Prøver (13 + 1 nye, i alt 1522 JavaScript)
+- Statusbåndets og spring-linkets farver klarer 4,5 : 1 i alle seks forvalg.
+- Sidehovedets temablok er ens i alle seks sider (ellers blinker en side, eller SAEM virker kun nogle steder).
+- Hver fil i service workerens skal findes (en manglende fil får hele installationen til at fejle).
+
+## [3.18.1] – 2026-12-13
+
+**Opdatering fra 3.18.0:** upload filerne, kør Actions → Byg billeder → Run workflow, tryk Redeploy, og genindlæs siderne to gange. **Ret også din egen `.github/workflows/billeder.yml` på GitHub** (mappen kan ikke uploades): kopiér trinnet «Tjek PHP-syntaks» fra `github-workflow/billeder.yml` ind lige før «Prøv opstartsprogrammet og scripts».
+
+Udgaven kommer af en gennemgang (krav og kritisk review fra udviklere, UX og IT-sikkerhed).
+
+### Nyt
+- **Statusbånd** øverst på forsiden, kun når noget er galt: Aula ikke hentet i over 26 timer, eller siden kan ikke nå serveren. Teksten i topbjælken står som før.
+- **Spring til indhold**-link på forsiden (tastatur og skærmlæser), på dansk, engelsk og tysk.
+- **PHP-syntakstjek** i workflowet: alle `.php`-filer køres gennem `php -l` før prøverne. PHP kan ikke køres af prøverne, så en syntaksfejl blev før først set hos dig. Kan afsløre en eksisterende fejl.
+- **XSS-prøve** (`xss_lint_test.mjs`, 11 prøver): ingen tekst, der kan komme udefra (kalendere, Aula, joke, noter), må sættes i en HTML-skabelon uden `esc()`. Ingen eksisterende huller fundet. `esc()` skriver ikke `'` om, så prøven forbyder også enkelte anførselstegn om indsatte værdier.
+
+### Ændret
+- Knapper i bunden af forsiden og ugepilene er mindst 44 px høje på berøringsskærme.
+- Forkert tekst rettet: PIN er seks cifre (kommentarerne i `gate.php` og `login.php` sagde fire).
+
+### Ikke bygget (valgt eller afventer)
+- **Login pr. enhed:** Apache sammenligner cookien med én fast værdi i 11 regler i `.htaccess` og kan ikke slå en enhedsliste op. Det kræver et nyt adgangstjek i PHP, der skal prøves på serveren. «Log alle ud» findes allerede.
+- Kalenderlink til interne adresser er allerede spærret (privat og reserveret); ændres ikke.
+- Se kravspecifikationen og reviewet for resten (selvhostede skrifter, fastlåste actions, containerhærdning, åben visning pr. endpoint).
+
+## [3.18.0] – 2026-12-13
+
+**Opdatering fra 3.17.x:** upload filerne, kør Actions → Byg billeder → Run workflow, tryk Redeploy, og genindlæs siderne to gange. Der er ikke noget, du skal gøre, og intet ændrer sig, før du vælger SAEM.
+
+### Nyt
+- **SAEM-udseende.** To nye temaer, «SAEM» (sten og navy med guld) og «SAEM mørk» (navy), med farverne fra SAEM-brandguiden. Alle farvepar klarer 4,5 : 1 (prøvet).
+- **Skrifter og former fra SAEM** (`public_html/saem.css`, `public_html/fonter/`): overskrifter i SAEM Normal, «I dag»-titlen i SAEM Hand, brødtekst i systemskriften (som SAEM's hjemmeside), en kort guldlinje under korttitler, guldfokus og navy knapper. Gælder kun, når et SAEM-tema er valgt, så Standard er uændret. Skrifterne er SIL Open Font License (se `fonter/OFL.txt` og `THIRD_PARTY.md`).
+- **Udseende i Sider-menuen på alle sider:** «Som opsat», «SAEM», «SAEM mørk» (gælder netop den enhed og huskes). Forsidens Tema-liste nederst har de samme to valg. Menuen har SAEM-stil (navy knap, guldkant, markeret side med guldstreg).
+- I Opsætning → Farver kan du vælge forvalget «SAEM» og gemme farverne for alle enheder (skrifterne vælges pr. enhed).
+
+### Ændret
+- Serverens regler (`htaccess.txt`) tillader skrifter fra egen server (`font-src 'self'`) og kender `.woff`. **Har du en egen `.htaccess` på serveren, skal den samme ændring ind dér**; Docker-udgaven skriver den selv.
+- `bootstrap.py` kopierer `.woff`-filer uændret (som `.png`). Service workerens cache er hævet til v6 og har `saem.css`.
+
+### Afprøvet og ikke afprøvet
+- 625 Python- og 1488 JavaScript-prøver (også i tre tidszoner). Siden er set i en rigtig Chromium (backlog-siden, lys og mørk): skrifterne indlæses, klasserne sættes, menuen viser Udseende.
+- Ikke set: forsiden med rigtige data i SAEM, «I dag»-panelet med SAEM Hand, og Apache med den nye CSP. Gamle Android-browsere er ikke prøvet.
+
 ## [3.17.1] – 2026-11-10
 
 ### Rettet (kalenderens personer: de tre valg gøres tydelige)

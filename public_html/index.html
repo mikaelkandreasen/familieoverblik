@@ -5,12 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Ugeplan</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script>
-/* Farverne fra tema.php, husket i browseren, så siden ikke blinker i standardfarver. Samme blok i alle sider. */
-(function(){try{var t=JSON.parse(localStorage.getItem("familieoverblik-tema")||"null");if(t&&t.vars){var r=document.documentElement.style;for(var k in t.vars){if(/^--[a-z0-9-]+$/.test(k)&&/^#[0-9a-fA-F]{6}$/.test(t.vars[k]))r.setProperty(k,t.vars[k]);}}}catch(e){}})();
+/* SAEM-udseendet: lys eller mørk efter enhedens valg (Opsætning → Denne enhed → Udseende) eller enhedens egen indstilling. Samme blok i alle sider. */
+(function(){var e=document.documentElement,m=false;try{var v=localStorage.getItem("familieoverblik-tema-valg");m=v==="saemmoerk"||(v!=="saem"&&typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches)}catch(x){}e.className+=" saem"+(m?" saem-moerk":"")})();
 </script>
 <style>
 :root{
@@ -443,6 +440,7 @@ textarea.st-in{font-size:14px;resize:vertical}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 </style>
+<link rel="stylesheet" href="saem.css">
 </head>
 <body>
 
@@ -597,8 +595,12 @@ textarea.st-in{font-size:14px;resize:vertical}
     <p class="f-note">Alt, hvad der er dit (data, billeder, historik, indstillinger og <b>nøgler og PIN-kode</b>), kan hentes som én fil og lægges ind igen. Behandl filen som en adgangskode. Du kan også lægge en zip af <i>ugeplan-data</i>-mappen fra version 2 ind. Cachen tages ikke med.</p>
     <div id="skSek">
       <div class="sprog-rk"><button type="button" class="k-test" id="skHent">Hent sikkerhedskopi</button></div>
-      <label for="skFil">Gendan fra en fil (tar.gz eller zip)</label>
-      <input type="file" id="skFil" accept=".gz,.tgz,.tar,.zip,application/gzip,application/zip">
+      <label for="skKode">Kodeord til sikkerhedskopien (mindst 8 tegn)</label>
+      <input class="st-in" type="password" id="skKode" autocomplete="new-password" maxlength="200" aria-describedby="skKodeNote">
+      <div class="sprog-rk"><button type="button" class="k-test" id="skHentKrypt">Hent krypteret sikkerhedskopi</button></div>
+      <p class="f-note" id="skKodeNote">Filen krypteres med AES-256, før den forlader serveren, og kan kun åbnes med kodeordet. <b>Mister du kodeordet, kan filen ikke gendannes.</b> Kodeordet gemmes ikke. Skal en krypteret fil lægges ind igen, skriv kodeordet i feltet her, før du trykker «Gendan».</p>
+      <label for="skFil">Gendan fra en fil (tar.gz, zip eller krypteret .fokrypt)</label>
+      <input type="file" id="skFil" accept=".gz,.tgz,.tar,.zip,.fokrypt,application/gzip,application/zip,application/octet-stream">
       <div class="sprog-rk"><button type="button" class="k-test" id="skGendan" disabled>Gendan fra den valgte fil</button></div>
       <p class="fejl" id="skFejl" role="alert"></p>
       <p class="f-note" id="skInfo"></p>
@@ -613,6 +615,11 @@ textarea.st-in{font-size:14px;resize:vertical}
         <option value="aaben_visning">Forsiden kan ses uden PIN-kode (PIN til alt andet)</option>
       </select>
       <p class="f-note" id="adgangNote"></p>
+      <fieldset id="adgFunk" hidden style="border:1px solid var(--rule);border-radius:var(--radius);padding:8px 12px;margin:8px 0">
+        <legend>Hvad må ses uden PIN?</legend>
+        <div id="adgFunkListe"></div>
+        <p class="f-note">Bil og Strava er slået fra som standard: Stravas vilkår tillader kun, at en person ser sine egne aktiviteter, og bilens placering og ladning hører ikke hjemme på en åben skærm. Slås en funktion fra, viser forsiden den ikke på enheder uden PIN-login.</p>
+      </fieldset>
       <p class="fejl" id="adgangFejl" role="alert"></p>
     </div>
     <div id="toSek" hidden>
@@ -645,6 +652,13 @@ textarea.st-in{font-size:14px;resize:vertical}
     <h2 class="f-over">Denne enhed</h2>
     <p class="f-note">Indstillinger, der kun gælder den enhed og den browser, du sidder ved. De gemmes i browseren og ikke på serveren, så hver enhed har sit eget valg.</p>
     <div id="enhedSek">
+      <label for="enhedUdseende" class="f-lab">Udseende på denne enhed</label>
+      <select class="st-in" id="enhedUdseende" translate="no" aria-describedby="enhedUdseendeNote">
+        <option value="">Følg enheden (lys eller mørk)</option>
+        <option value="saem">Lys</option>
+        <option value="saemmoerk">Mørk</option>
+      </select>
+      <p class="f-note" id="enhedUdseendeNote">SAEM-udseendet i lys eller mørk for netop denne enhed. Gælder alle siderne. «Følg enheden» skifter med enhedens egen indstilling.</p>
       <label class="check"><input type="checkbox" id="enhedFuld"> Gå automatisk i fuld skærm på forsiden</label>
       <p class="f-note" id="enhedFuldNote"></p>
     </div>
@@ -672,6 +686,7 @@ textarea.st-in{font-size:14px;resize:vertical}
     </div>
 
     <h2 class="f-over">Farver</h2>
+    <p class="f-note"><b>Bruges i øjeblikket ikke.</b> Udseendet er SAEM i lys eller mørk, og farverne er faste (vælg lys eller mørk under Denne enhed → Udseende). Det du gemmer her, ændrer ikke siderne.</p>
     <p class="f-note">Farverne gælder hele løsningen: forsiden, opsætningen og uploadsiden, på alle enheder. Farver, du ikke ændrer, beholder hver sides egen standard. Det du vælger her, ses straks på denne side, før du gemmer.</p>
     <div id="temaSek" hidden>
       <form id="temaForm" novalidate>
@@ -3272,7 +3287,7 @@ function famFyld(d){
   if (!famStat.boern.length) famStat.boern.push({ navn: "", fd: "", cid: "" });
   famTegn();
   $("famFdTema").checked = d.sv.fodselsdagstema !== false;
-  adgangFyld(d.adgang);
+  adgangFyld(d.adgang, d.aaben_funktioner, d.aaben_valg);
   $("famLat").value = String(d.sted.lat); $("famLon").value = String(d.sted.lon); $("famTz").value = d.sted.tidszone;
   $("famPin").value = "";
   for (const [k, id] of FAM_ABNE) $(id).value = (d.hemmeligheder && d.hemmeligheder[k]) || "";
@@ -3295,18 +3310,32 @@ function famPayload(){
 /** «Hvem må se forsiden?» (instans.json → adgang). Åben visning betyder, at alle på netværket kan se forsiden og dens data uden PIN; resten kræver stadig PIN. */
 const ADGANG_TEKST = {
   laast: "Alt kræver PIN-koden (eller totrinsbekræftelsen), også forsiden. Det er det sikreste, og det er standarden.",
-  aaben_visning: "Alle på netværket kan se forsiden uden PIN-kode: skema, breve, fødselsdage, tømning, vejr, elpris og bil. De kan også ændre det, skærmen selv ændrer (afkrydsninger, opslagstavlen og huskepunkter), for læsenøglen står åbent i siden. Indstillinger, sikkerhedskopi, kalendere, gæste-wifi, oversættelse og backlog kræver stadig PIN. Vælg det kun på et netværk, du stoler på (ikke gæste-wifi). Kortene Strava og Indkøb er kun med, når siden er åbnet efter en PIN-kode.",
+  aaben_visning: "Alle på netværket kan se forsiden uden PIN-kode: skema, breve, fødselsdage, tømning, vejr og elpris (bil og Strava kun, hvis du krydser dem af nedenfor). De kan også ændre det, skærmen selv ændrer (afkrydsninger, opslagstavlen og huskepunkter), for læsenøglen står åbent i siden. Indstillinger, sikkerhedskopi, kalendere, gæste-wifi, oversættelse og backlog kræver stadig PIN. Vælg det kun på et netværk, du stoler på (ikke gæste-wifi). Kortene Strava og Indkøb er kun med, når siden er åbnet efter en PIN-kode.",
 };
-function adgangFyld(v){
+const ADG_FUNK_NAVNE = { vejr:"Vejr", tema:"Tema (farver)", joke:"Dagens vittighed", elpris:"Elpris", bil:"Bil", info:"Info (version m.m.)", sprog:"Sprog", tegneserie:"Tegneserie", strava:"Strava (træning)", indkob:"Indkøbsliste", billeder:"Billeder (pauseskærm)" };
+let adgFunkSat = null;
+function adgangFyld(v, funk, valg){
   const g = v === "aaben_visning" ? "aaben_visning" : "laast";
   $("adgangValg").value = g; $("adgangNote").textContent = ADGANG_TEKST[g]; $("adgSek").hidden = false;
+  if (Array.isArray(valg)){
+    adgFunkSat = new Set(Array.isArray(funk) ? funk : []);
+    $("adgFunkListe").innerHTML = valg.map(n => `<label class="check"><input type="checkbox" data-funk="${esc(n)}"${adgFunkSat.has(n) ? " checked" : ""}> ${esc(ADG_FUNK_NAVNE[n] || n)}</label>`).join("");
+  }
+  $("adgFunk").hidden = g !== "aaben_visning";
 }
+$("adgFunkListe").addEventListener("change", async e => {
+  if (!e.target || !e.target.dataset || !e.target.dataset.funk) return;
+  const liste = [...$("adgFunkListe").querySelectorAll("input[data-funk]")].filter(i => i.checked).map(i => i.dataset.funk);
+  $("adgangFejl").textContent = "";
+  try { await famApi("POST", "instans.php", { aaben_funktioner: liste }); adgFunkSat = new Set(liste); $("adgangNote").textContent = "Gemt. Ændringen gælder, når serveren har skrevet siderne ud igen (det sker straks)."; }
+  catch (err){ $("adgangFejl").textContent = err.message; e.target.checked = !e.target.checked; }
+});
 $("adgangValg").addEventListener("change", async () => {
   const v = $("adgangValg").value === "aaben_visning" ? "aaben_visning" : "laast";
   $("adgangFejl").textContent = "";
   try {
     await famApi("POST", "instans.php", { adgang: v });
-    adgangFyld((await famApi("GET", "instans.php")).adgang);
+    { const ny = await famApi("GET", "instans.php"); adgangFyld(ny.adgang, ny.aaben_funktioner, ny.aaben_valg); }
     $("adgangNote").textContent = (v === "aaben_visning" ? "Gemt: forsiden kan nu ses uden PIN. " : "Gemt: alt kræver PIN igen. ") + ADGANG_TEKST[v];
   } catch (e){
     $("adgangFejl").textContent = e.message;
@@ -3343,6 +3372,23 @@ $("skHent").addEventListener("click", async () => {
     $("skInfo").textContent = "Hentet. Filen indeholder nøgler og PIN-kode: gem den sikkert.";
   } catch (e){ $("skFejl").textContent = e.message; $("skInfo").textContent = ""; }
 });
+$("skHentKrypt").addEventListener("click", async () => {
+  const kode = $("skKode").value;
+  $("skFejl").textContent = "";
+  if (kode.length < 8){ $("skFejl").textContent = "Kodeordet skal være mindst 8 tegn."; return; }
+  $("skInfo").textContent = "Henter og krypterer … (kan tage lidt, hvis der er mange billeder)";
+  try {
+    const fd = new FormData(); fd.append("kode", kode);
+    const r = await fetch("sikkerhedskopi.php", { method: "POST", headers: HEAD, body: fd, cache: "no-store", credentials: "same-origin" });
+    if (!r.ok){ let d = null; try { d = await r.json(); } catch {} throw new Error((d && d.fejl) || `HTTP ${r.status}`); }
+    const blob = await r.blob();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = `familieoverblik-sikkerhedskopi-${new Date().toISOString().slice(0, 10)}.fokrypt`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    $("skInfo").textContent = "Hentet og krypteret. Gem kodeordet et sikkert sted: uden det kan filen ikke åbnes.";
+  } catch (e){ $("skFejl").textContent = e.message; $("skInfo").textContent = ""; }
+});
 $("skFil").addEventListener("change", e => { $("skGendan").disabled = !(e.target.files && e.target.files[0]); delete $("skGendan").dataset.sikker; $("skGendan").textContent = "Gendan fra den valgte fil"; });
 $("skGendan").addEventListener("click", async () => {
   const fil = $("skFil").files && $("skFil").files[0];
@@ -3351,7 +3397,7 @@ $("skGendan").addEventListener("click", async () => {
   delete $("skGendan").dataset.sikker; $("skGendan").textContent = "Gendan fra den valgte fil";
   $("skFejl").textContent = ""; $("skInfo").textContent = "Lægger ind …";
   try {
-    const fd = new FormData(); fd.append("fil", fil);
+    const fd = new FormData(); fd.append("fil", fil); if ($("skKode").value) fd.append("kode", $("skKode").value);
     const r = await fetch("sikkerhedskopi.php", { method: "POST", headers: HEAD, body: fd, cache: "no-store", credentials: "same-origin" });
     let d = null; try { d = await r.json(); } catch {}
     if (!r.ok || !d || !d.ok) throw new Error((d && d.fejl) || `HTTP ${r.status}`);
@@ -3530,6 +3576,16 @@ const TEMA_PRESETS = {
     "--tint-blue": "#dcecff", "--tint-pink": "#ffe0e0", "--tint-yellow": "#fff3b8", "--accent": "#8a2b00",
     "--p-1": "#2f3d49", "--p-2": "#5a1d5a", "--p-3": "#0a2c60", "--p-4": "#0b4418", "--p-5": "#6a3a00",
     "--p-6": "#6a1a38", "--p-7": "#064545", "--p-8": "#5a4200", "--p-9": "#32286b", "--p-10": "#7a2610", "--p-11": "#2a4a00", "--p-12": "#4a3018" },
+  "SAEM": { ...TEMA_STD, "--paper": "#f7f6f2", "--card": "#ffffff", "--card-weekend": "#edebe3", "--ink": "#0b1f3a", "--ink-soft": "#33445e", "--ink-faint": "#5a6b85",
+    "--rule": "#0b1f3a", "--rule-soft": "#cfcbbd", "--panel": "#0b1f3a", "--panel-ink": "#f7f6f2", "--panel-soft": "#c5d0e0", "--panel-rule": "#243a5c",
+    "--tint-blue": "#e6edf6", "--tint-pink": "#f5ebe7", "--tint-yellow": "#f4ecd6", "--accent": "#7d5f26",
+    "--p-1": "#4a5c75", "--p-2": "#6d3f6d", "--p-3": "#173e6e", "--p-4": "#1a5929", "--p-5": "#8a5a1c",
+    "--p-6": "#8a2b4a", "--p-7": "#0f6b6b", "--p-8": "#7a5c00", "--p-9": "#4b3f8f", "--p-10": "#a33b20", "--p-11": "#3d6b00", "--p-12": "#6b4a2e" },
+  "SAEM mørk": { ...TEMA_STD, "--paper": "#0b1f3a", "--card": "#122b4d", "--card-weekend": "#0f2342", "--ink": "#f7f6f2", "--ink-soft": "#c5d0e0", "--ink-faint": "#9fb0c8",
+    "--rule": "#6c84a8", "--rule-soft": "#243a5c", "--panel": "#06142a", "--panel-ink": "#f7f6f2", "--panel-soft": "#b9c6da", "--panel-rule": "#243a5c",
+    "--tint-blue": "#16304f", "--tint-pink": "#3a2c36", "--tint-yellow": "#3b3322", "--accent": "#c9a66b",
+    "--p-1": "#a9b8c4", "--p-2": "#cf9fcf", "--p-3": "#86ade6", "--p-4": "#6fcf8a", "--p-5": "#e3a96f",
+    "--p-6": "#e49ab5", "--p-7": "#6fd0d0", "--p-8": "#e2c25b", "--p-9": "#a99ce8", "--p-10": "#f0a58a", "--p-11": "#afcb6b", "--p-12": "#cba98a" },
 };
 const TEMA_PERSON = {};                                      // --p-N -> personens navn fra config.js
 for (const p of (cfg.PEOPLE || [])){ const m = /var\(--(p-\d)\)/.exec(p.color || ""); if (m) TEMA_PERSON["--" + m[1]] = p.name; }
@@ -3657,7 +3713,7 @@ $("temaFelter").addEventListener("input", e => {
 });
 $("temaPresets").addEventListener("click", e => {
   const n = e.target.dataset && e.target.dataset.temaPreset;
-  if (n && TEMA_PRESETS[n]){ temaFyld(TEMA_PRESETS[n]); $("temaInfo").textContent = `«${n}» er sat ind. Tryk Gem farver for at bruge den.`; $("temaFejl").textContent = ""; }
+  if (n && TEMA_PRESETS[n]){ temaFyld(TEMA_PRESETS[n]); $("temaInfo").textContent = `«${n}» er sat ind. Tryk Gem farver for at bruge den.` + (/^SAEM/.test(n) ? " Skrifterne og formerne vælges pr. enhed: Opsætning → Denne enhed → Udseende." : ""); $("temaFejl").textContent = ""; }
 });
 $("temaForm").addEventListener("submit", async e => {
   e.preventDefault();
@@ -4201,6 +4257,27 @@ function enhedInit(d){
 }
 // ── Slut: denne enhed ──
 enhedInit({ $, laes: enhedFuldLaes, skriv: enhedFuldSkriv, mulig: enhedFuldMulig });
+// Udseende pr. enhed: SAEM i lys eller mørk (nøglen familieoverblik-tema-valg: «saem» = lys, «saemmoerk» = mørk, tom = følg enheden).
+const UDS_GYLDIGE = ["saem", "saemmoerk"];
+function udseendeLaes(lager){ try { const v = lager.getItem("familieoverblik-tema-valg") || ""; return UDS_GYLDIGE.includes(v) ? v : ""; } catch { return ""; } }
+/** Gemmer valget. Giver sandt, hvis det lykkedes. */
+function udseendeGem(lager, valg){
+  try {
+    if (!valg){ lager.removeItem("familieoverblik-tema-valg"); return true; }
+    if (!UDS_GYLDIGE.includes(valg)) return false;
+    lager.setItem("familieoverblik-tema-valg", valg); return true;
+  } catch { return false; }
+}
+const udsFelt = $("enhedUdseende");
+if (udsFelt){
+  udsFelt.value = udseendeLaes(localStorage);
+  udsFelt.addEventListener("change", () => {
+    const ok = udseendeGem(localStorage, udsFelt.value);
+    if (!ok){ udsFelt.value = udseendeLaes(localStorage); $("enhedUdseendeNote").textContent = "Valget kunne ikke gemmes i browseren (en privat fane?)."; return; }
+    location.reload();
+  });
+}
+
 </script>
 </body>
 </html>

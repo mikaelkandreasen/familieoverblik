@@ -2,7 +2,7 @@
 FROM php:8.3-apache
 ARG VERSION=dev
 LABEL org.opencontainers.image.title="familieoverblik-web" org.opencontainers.image.version="${VERSION}" org.opencontainers.image.source="https://github.com/"
-RUN apt-get update && apt-get install -y --no-install-recommends python3 tzdata \
+RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-cryptography tzdata \
  && rm -rf /var/lib/apt/lists/* \
  && a2enmod rewrite headers \
  && sed -i 's/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf \

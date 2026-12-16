@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex">
 <title>Backlog · Familieoverblik</title>
 <script>
-/* Farverne fra tema.php, husket i browseren, så siden ikke blinker i standardfarver. Samme blok i alle sider. */
-(function(){try{var t=JSON.parse(localStorage.getItem("familieoverblik-tema")||"null");if(t&&t.vars){var r=document.documentElement.style;for(var k in t.vars){if(/^--[a-z0-9-]+$/.test(k)&&/^#[0-9a-fA-F]{6}$/.test(t.vars[k]))r.setProperty(k,t.vars[k]);}}}catch(e){}})();
+/* SAEM-udseendet: lys eller mørk efter enhedens valg (Opsætning → Denne enhed → Udseende) eller enhedens egen indstilling. Samme blok i alle sider. */
+(function(){var e=document.documentElement,m=false;try{var v=localStorage.getItem("familieoverblik-tema-valg");m=v==="saemmoerk"||(v!=="saem"&&typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches)}catch(x){}e.className+=" saem"+(m?" saem-moerk":"")})();
 </script>
 <style>
 :root{--paper:#E9ECEE;--card:#FFFFFF;--ink:#14202C;--ink-soft:#5E6A75;--rule:#D6DBE0;--accent:#14202C;--fejl:#B91C1C;--radius:4px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -46,6 +46,7 @@ summary{cursor:pointer;font-weight:600;min-height:34px;display:flex;align-items:
 .fejl{color:var(--fejl);min-height:1.3em;font-size:14px;margin:4px 0}
 [hidden]{display:none!important}
 </style>
+<link rel="stylesheet" href="saem.css">
 </head>
 <body>
 <header><h1>Backlog</h1><a href="overblik.html">← Oversigten</a></header>

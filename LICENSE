@@ -19,3 +19,10 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+UNDTAGELSE / EXCEPTION (not covered by the licence above):
+Koden i dette repositorium er MIT-licenseret (nedenfor). MIT dækker KUN koden.
+SAEM-designet (public_html/saem.css, farvesættene SAEM og SAEM mørk og den samlede udformning) er proprietært og dækkes af LICENSE-DESIGN.md.
+Skrifterne SAEM Normal og SAEM Hand følger SIL Open Font License 1.1 (public_html/fonter/OFL.txt).

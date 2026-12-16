@@ -251,6 +251,7 @@ def anvend(payload, instans, kun_foerste=False):
     if "sted" in payload: d["sted"] = valider_sted(payload["sted"])
     if "pin" in payload and payload["pin"] not in (None, ""): d["pin"] = valider_pin(payload["pin"])
     if "adgang" in payload: d["adgang"] = valider_adgang(payload["adgang"])
+    if "aaben_funktioner" in payload: d["aaben_funktioner"] = valider_aaben_funktioner(payload["aaben_funktioner"])
     if "hemmeligheder" in payload:
         for k, v in valider_hemmeligheder(payload["hemmeligheder"]).items():
             if v == "": d["hemmeligheder"].pop(k, None)
@@ -266,7 +267,19 @@ def valider_adgang(x):
 
 # Åben visning: de scripts og den fil, forsiden bruger. De må læses (GET) uden PIN-cookie. Skal følge GATE_AABNE_LAESNINGER i ugeplan-lib/gate.php (en prøve sammenligner).
 AABNE_PHP = ("vejr", "tema", "joke", "elpris", "bil", "info", "sprog", "tegneserie", "strava", "indkob", "billeder")
-def aaben_visning_htaccess(t):
+# Standard: alt, forsiden bruger, undtagen bil (kører-data) og Strava (Stravas vilkår: kun hjemme, ikke på en fælles åben skærm).
+AABEN_STANDARD = tuple(n for n in AABNE_PHP if n not in ("bil", "strava"))
+def valider_aaben_funktioner(x):
+    """En liste af navne fra AABNE_PHP (i fast rækkefølge, uden dubletter). Alt andet afvises med en forklaring."""
+    if not isinstance(x, (list, tuple)) or not all(isinstance(n, str) for n in x): raise Fejl("Åbne funktioner skal være en liste af navne.")
+    ukendt = [n for n in x if n not in AABNE_PHP]
+    if ukendt: raise Fejl("Ukendt funktion i åben visning: " + ", ".join(ukendt[:3]))
+    return [n for n in AABNE_PHP if n in x]
+def aaben_funktioner(d):
+    v = d.get("aaben_funktioner")
+    try: return tuple(valider_aaben_funktioner(v)) if v is not None else AABEN_STANDARD
+    except Fejl: return AABEN_STANDARD
+def aaben_visning_htaccess(t, funktioner=AABEN_STANDARD):
     """Omskriver spærreregler i .htaccess til åben visning. Kaster Fejl, hvis skabelonen ikke ligner det, der forventes (så en ændret skabelon ikke stille giver en forkert adgang)."""
     cond = r"RewriteCond %\{HTTP_COOKIE\} !ugeplan_ok=\S+ \[NC\]\n"
     side_regel = r"RewriteRule ^(index\.html|overblik\.html|billeder\.html|gaest-wifi\.html|vaelger\.html|backlog\.html)?$ login.php?to=$1 [L,QSA]"
@@ -277,7 +290,7 @@ def aaben_visning_htaccess(t):
           f"{ind}{c}{ind}RewriteRule ^$ overblik.html [R=302,L]\n"
           f"{ind}{c}{ind}RewriteRule ^(index\\.html|billeder\\.html|gaest-wifi\\.html|backlog\\.html)$ login.php?to=$1 [L,QSA]\n")
     t = t[:m.start()] + ny + t[m.end():]
-    for regel in [f"RewriteRule ^{n}\\.php(/|$) - [F,L]" for n in AABNE_PHP] + ["RewriteRule ^config\\.js$ - [F,L]"]:
+    for regel in [f"RewriteRule ^{n}\\.php(/|$) - [F,L]" for n in AABNE_PHP if n in funktioner] + ["RewriteRule ^config\\.js$ - [F,L]"]:
         r = re.compile(r"([ \t]*)(" + cond + r")([ \t]*" + re.escape(regel) + r"\n)")
         if not r.search(t): raise Fejl("Kunne ikke finde reglen «" + regel + "» i .htaccess. Åben visning er ikke slået til.")
         t = r.sub(lambda x: f"{x.group(1)}{x.group(2)}{x.group(1)}RewriteCond %{{REQUEST_METHOD}} !^(GET|HEAD)$\n{x.group(3)}", t, count=1)
@@ -287,7 +300,7 @@ def sikker_visning(d):
     h = d.get("hemmeligheder", {})
     return {"opsat": d["opsat"], "sv": d["sv"], "sted": d["sted"],
             "hemmeligheder": {k: (h.get(k, "") if k in ("aula_model", "mitid_brugernavn", "hyundai_bruger", "hyundai_vin") else None) for k in HEMMELIGE_NOEGLER},
-            "sat": {k: bool(h.get(k)) for k in HEMMELIGE_NOEGLER}, "pin_laengde": len(d["pin"]), "adgang": d.get("adgang", "laast")}
+            "sat": {k: bool(h.get(k)) for k in HEMMELIGE_NOEGLER}, "pin_laengde": len(d["pin"]), "adgang": d.get("adgang", "laast"), "aaben_funktioner": list(aaben_funktioner(d)), "aaben_valg": list(AABNE_PHP)}
 
 
 # ── render ───────────────────────────────────────────────────────────
@@ -320,16 +333,16 @@ def _traer(src, dst, erstat, skip=()):
             if rel in skip: continue
             d = os.path.join(dst, rel)
             os.makedirs(os.path.dirname(d), exist_ok=True)
-            if f.endswith((".png", ".ico", ".woff2")): shutil.copyfile(s, d); continue
+            if f.endswith((".png", ".ico", ".woff", ".woff2")): shutil.copyfile(s, d); continue
             t = laes(s)
             for k, v in erstat.items(): t = t.replace(k, v)
             skriv(d, t)
 
-def lokal_patch(rel, t, opsat, adgang="laast"):
+def lokal_patch(rel, t, opsat, adgang="laast", funktioner=AABEN_STANDARD):
     """Kun lokalt netværk og http: ingen tvungen HTTPS, og login-cookien må bruges uden. Er opsætningen ikke gennemført, sendes login til guiden."""
     if rel == ".htaccess":
         t = re.sub(r"[ \t]*RewriteCond %\{HTTPS\} !=on\n.*?[ \t]*RewriteRule \^ https:[^\n]*\n", "", t, count=1, flags=re.S)
-        if adgang == "aaben_visning": t = aaben_visning_htaccess(t)
+        if adgang == "aaben_visning": t = aaben_visning_htaccess(t, funktioner)
     elif rel == "login.php":
         t = t.replace("'secure'   => true", "'secure'   => false")
         if not opsat and "start.html" not in t:
@@ -338,12 +351,12 @@ def lokal_patch(rel, t, opsat, adgang="laast"):
 
 def render(d):
     t = d["tokens"]
-    erstat = {"__AABEN_VISNING__": "ja" if d.get("adgang") == "aaben_visning" else "nej", "__READ_TOKEN__": t["read"], "__WRITE_TOKEN__": t["write"], "__CRON_TOKEN__": t["cron"], "__GATE_TOKEN__": t["gate"], "__PIN__": d["pin"], "__API_BASE__": API_BASE}
+    erstat = {"__AABEN_VISNING__": "ja" if d.get("adgang") == "aaben_visning" else "nej", "__AABNE_FUNKTIONER__": ",".join(aaben_funktioner(d)), "__READ_TOKEN__": t["read"], "__WRITE_TOKEN__": t["write"], "__CRON_TOKEN__": t["cron"], "__GATE_TOKEN__": t["gate"], "__PIN__": d["pin"], "__API_BASE__": API_BASE}
     os.makedirs(HTML, exist_ok=True); os.makedirs(LIB, exist_ok=True)
     _traer(os.path.join(SKABELON, "html"), HTML, erstat)
     _traer(os.path.join(SKABELON, "lib"), LIB, erstat)
     for rel in (".htaccess", "login.php"):
-        p = os.path.join(HTML, rel); skriv(p, lokal_patch(rel, laes(p), d["opsat"], d.get("adgang", "laast")))
+        p = os.path.join(HTML, rel); skriv(p, lokal_patch(rel, laes(p), d["opsat"], d.get("adgang", "laast"), aaben_funktioner(d)))
     p = os.path.join(HTML, "config.js"); js = laes(p)
     skriv(p, re.sub(r"// <<PEOPLE-START>>\n.*?// <<PEOPLE-END>>", lambda m: "// <<PEOPLE-START>>\n" + personblok(d["sv"]) + "// <<PEOPLE-END>>", js, flags=re.S))
     for n in ("CHANGELOG.md", "VERSION"):
@@ -403,6 +416,68 @@ def _sikkert_navn(n):
     if dele[:2] in (["private", "aula-state"], ["private", "aula-config"]): return None      # Aula-containerens tilstand og config laves af sig selv
     return "/".join(dele)
 
+# ── krypteret sikkerhedskopi ─────────────────────────────────────────
+# Format: «FOKRYPT1» + salt (16) + nonce-start (8), derefter blokke [4 bytes længde][AES-256-GCM-chiffertekst] på højst 1 MiB klartekst.
+# Nøglen kommer af kodeordet med scrypt. Hver blok har sin egen nonce (nonce-start + tæller), og tæller og «sidste blok» indgår i den godkendte tekst,
+# så en blok kan ikke flyttes, udelades eller afkortes uden at det opdages. AES-GCM kommer fra pakken «cryptography» (python3-cryptography i billedet): ingen hjemmelavet kryptografi.
+KRYPT_MAGIC = b"FOKRYPT1"; KRYPT_BLOK = 1024 * 1024; KRYPT_MIN_KODE = 8
+def _kryptering():
+    try:
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    except ImportError: raise Fejl("Kryptering kræver pakken python3-cryptography i webbilledet. Hent en nyere version af billedet, eller tag en sikkerhedskopi uden kodeord.")
+    return AESGCM
+def _kode_til_noegle(kode, salt):
+    return hashlib.scrypt(kode.encode("utf-8"), salt=salt, n=2**15, r=8, p=1, maxmem=64 * 1024 * 1024, dklen=32)
+def tjek_kodeord(kode):
+    if not isinstance(kode, str) or len(kode) < KRYPT_MIN_KODE: raise Fejl(f"Kodeordet til sikkerhedskopien skal være mindst {KRYPT_MIN_KODE} tegn.")
+    return kode
+class KrypterSkriver:
+    """Skriver krypterede blokke til ud. Bruges som fileobj til tarfile (kun write, flush og close)."""
+    def __init__(self, ud, kode):
+        AESGCM = _kryptering(); tjek_kodeord(kode)
+        self.ud = ud; self.salt = secrets.token_bytes(16); self.nonce0 = secrets.token_bytes(8)
+        self.aes = AESGCM(_kode_til_noegle(kode, self.salt)); self.buf = bytearray(); self.taeller = 0; self.lukket = False
+        ud.write(KRYPT_MAGIC + self.salt + self.nonce0)
+    def _blok(self, data, sidste):
+        aad = KRYPT_MAGIC + self.salt + struct.pack(">IB", self.taeller, 1 if sidste else 0)
+        ct = self.aes.encrypt(self.nonce0 + struct.pack(">I", self.taeller), bytes(data), aad)
+        self.ud.write(struct.pack(">I", len(ct)) + ct); self.taeller += 1
+    def write(self, b):
+        self.buf += b
+        while len(self.buf) > KRYPT_BLOK: self._blok(self.buf[:KRYPT_BLOK], False); del self.buf[:KRYPT_BLOK]
+        return len(b)
+    def flush(self): pass
+    def close(self):
+        if self.lukket: return
+        self.lukket = True; self._blok(self.buf, True); self.buf = bytearray()
+def er_krypteret(fil):
+    with open(fil, "rb") as f: return f.read(len(KRYPT_MAGIC)) == KRYPT_MAGIC
+def afkrypter(fil, kode, ud):
+    """Skriver klarteksten fra en krypteret fil til ud. Forkert kodeord eller en ændret/afkortet fil giver en forklarende Fejl."""
+    AESGCM = _kryptering()
+    if not kode: raise Fejl("Sikkerhedskopien er krypteret. Skriv kodeordet.")
+    with open(fil, "rb") as f:
+        h = f.read(len(KRYPT_MAGIC) + 24)
+        if len(h) < len(KRYPT_MAGIC) + 24 or h[:8] != KRYPT_MAGIC: raise Fejl("Filen er ikke en krypteret sikkerhedskopi.")
+        salt, nonce0 = h[8:24], h[24:32]; aes = AESGCM(_kode_til_noegle(kode, salt)); taeller = 0
+        while True:
+            l = f.read(4)
+            if len(l) < 4: raise Fejl("Den krypterede fil er afkortet (hentningen blev afbrudt?).")
+            n = struct.unpack(">I", l)[0]
+            if n < 16 or n > KRYPT_BLOK + 64: raise Fejl("Den krypterede fil er ødelagt.")
+            ct = f.read(n)
+            if len(ct) < n: raise Fejl("Den krypterede fil er afkortet (hentningen blev afbrudt?).")
+            klar = None
+            for sidste in (0, 1):
+                try: klar = aes.decrypt(nonce0 + struct.pack(">I", taeller), ct, KRYPT_MAGIC + salt + struct.pack(">IB", taeller, sidste)); break
+                except Exception: pass
+            if klar is None:
+                raise Fejl("Forkert kodeord, eller filen er ændret eller ødelagt." if taeller == 0 else "Den krypterede fil er ændret eller ødelagt.")
+            ud.write(klar); taeller += 1
+            if sidste:
+                if f.read(1): raise Fejl("Den krypterede fil har ekstra data til sidst.")
+                return
+
 def backup_til(ud):
     with tarfile.open(fileobj=ud, mode="w|gz") as t:
         for rod, dirs, filer in os.walk(DATA):
@@ -413,8 +488,12 @@ def backup_til(ud):
                 if f.endswith(".tmp") or os.path.islink(p): continue
                 t.add(p, arcname="ugeplan-data/" + r, recursive=False)
 
-def gendan(fil):
+def gendan(fil, kode=None):
     with contextlib.ExitStack() as stak:               # arkivet skal være åbent, mens filerne læses
+        if er_krypteret(fil):                          # først i klartekst i en midlertidig fil (som kun denne proces kan læse), som slettes bagefter
+            import tempfile
+            tmp = stak.enter_context(tempfile.NamedTemporaryFile(prefix="fo-gendan-", suffix=".tmp"))
+            afkrypter(fil, kode, tmp); tmp.flush(); fil = tmp.name
         ind = []
         if zipfile.is_zipfile(fil):
             z = stak.enter_context(zipfile.ZipFile(fil))
@@ -768,9 +847,15 @@ def main(a):
             print(json.dumps(svar, ensure_ascii=False)); return 0 if svar.get("ok", True) else 1
         except Fejl as e: print(json.dumps({"ok": False, "fejl": str(e)}, ensure_ascii=False)); return 1
         except ValueError: print(json.dumps({"ok": False, "fejl": "Forespørgslen skal være JSON."}, ensure_ascii=False)); return 1
-    if c == "backup": backup_til(sys.stdout.buffer); return 0
+    if c == "backup":
+        kode = os.environ.get("FO_KODEORD") or None                   # kodeordet gives i miljøet, aldrig som argument (ses i procesliste og logge)
+        if kode is None: backup_til(sys.stdout.buffer); return 0
+        try:
+            sk = KrypterSkriver(sys.stdout.buffer, kode)
+            backup_til(sk); sk.close(); return 0
+        except Fejl as e: print(json.dumps({"ok": False, "fejl": str(e)}, ensure_ascii=False), file=sys.stderr); return 1
     if c == "gendan" and len(a) == 2:
-        try: print(json.dumps(gendan(a[1]), ensure_ascii=False)); return 0
+        try: print(json.dumps(gendan(a[1], os.environ.get("FO_KODEORD") or None), ensure_ascii=False)); return 0
         except Fejl as e: print(json.dumps({"ok": False, "fejl": str(e)}, ensure_ascii=False)); return 1
     print(__doc__); return 1
 

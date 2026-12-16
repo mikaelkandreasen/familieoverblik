@@ -16,7 +16,7 @@ function dok({ header = true, bar = false } = {}){
   return dok;
 }
 const S = laes({});
-const menuLinks = boks => boks.children[1].children.map(a => [a.href, a.children[0].tekst]);
+const menuLinks = boks => boks.children[1].children.filter(a => a.tag === "a" && !a.attrs["data-udseende-link"]).map(a => [a.href, a.children[0].tekst]);
 let d = dok(); let boks = S.monter({ d, sti: "/backlog.html" });
 t("menuen sættes ind som sidste barn i sidens overskrift: en knap «Sider ▾» og en skjult liste", boks && d._header.children.at(-1) === boks && boks.id === "fo-sider" && boks.children[0].children[0].tekst === "Sider ▾" && boks.children[1].hidden === true && boks.children[1].attrs.role === "menu");
 t("listen har otte punkter i den rigtige rækkefølge og med de rigtige adresser (Oversigt, Madplan, Opsætning, Gæste-wifi, Tilfældig vælger, Backlog, Tilføj billeder, Browser-tjek)", JSON.stringify(menuLinks(boks)) === JSON.stringify([["overblik.html", "Oversigt"], ["index.html#mad", "Madplan"], ["index.html#ops", "Opsætning"], ["gaest-wifi.html", "Gæste-wifi (QR-kode)"], ["vaelger.html", "Tilfældig vælger (spinner)"], ["backlog.html", "Backlog (idéer og ønsker)"], ["billeder.html", "Tilføj billeder"], ["browser.html", "Browser-tjek"]]), menuLinks(boks));

@@ -1,9 +1,11 @@
 # Bygger Docker-billederne og lægger dem i GitHub Container Registry (ghcr.io), så Dockhand kan hente dem.
-# Kører, når du laver en udgave (Releases → Draft a new release → tag v3.x.y), hver mandag nat, og når du trykker Actions → Byg billeder → Run workflow.
+# Kører automatisk, når du pusher til main (ikke ved rene ændringer i dokumenter), når du laver en udgave (tag v3.x.y), hver mandag nat, og når du trykker Actions → Byg billeder → Run workflow.
 name: Byg billeder
 
 on:
   push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**", "backlog-*.json", "LICENSE*", "THIRD_PARTY.md"]
     tags: ["v*"]
   workflow_dispatch:
   # Hver mandag nat: byg samme version igen, så sikkerhedsrettelser i php, python og alpine kommer med (Dockhand ser et nyt billede)
@@ -14,24 +16,56 @@ permissions:
   contents: read
   packages: write
 
+# Et nyt push afbryder en kørsel, der stadig er i gang, så der kun bygges den nyeste version.
+concurrency:
+  group: byg-billeder
+  cancel-in-progress: true
+
 jobs:
   proev:
     name: Prøver
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Tjek PHP-syntaks (PHP kan ikke køres af prøverne, men en syntaksfejl må aldrig nå et billede)
+        run: |
+          command -v php >/dev/null || sudo apt-get install -y -qq php-cli
+          find public_html ugeplan-lib -name '*.php' -print0 | xargs -0 -n1 php -l > /tmp/php-l.txt || { grep -v '^No syntax errors' /tmp/php-l.txt; exit 1; }
+          echo "PHP-syntaks ok: $(grep -c '^No syntax errors' /tmp/php-l.txt) filer"
       - name: Prøv opstartsprogrammet og scripts
         run: |
+          python3 tests/test_skjulte_filer.py
           python3 tests/test_bootstrap.py
           python3 tests/test_scripts.py
           python3 tests/test_totp.py
           python3 tests/test_backlog.py
+          python3 tests/test_aulapatch.py
+          python3 tests/test_aula_diagnose.py
+          python3 tests/test_aula_overdrag.py
+          python3 tests/test_brev.py
+          python3 tests/test_kantine.py
+          python3 tests/test_ics.py
+          python3 tests/test_onsker.py
+          python3 tests/test_kalender_personer.py
+          python3 tests/test_sync_breve.py
+          python3 tests/test_stier.py
+          python3 tests/test_aaben_visning.py
+          python3 tests/test_pak.py
+          python3 tests/test_praesentation.py
+          python3 tests/test_offentlig.py
           sudo python3 tests/test_rettigheder.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Prøv siderne (JavaScript)
+        run: python3 tests/frontend/kor_alle.py
 
   billeder:
     name: Byg ${{ matrix.billede }}
     needs: proev
     runs-on: ubuntu-latest
+    # Frameo-billedet er valgfrit (en billedramme, der ikke er sat op endnu): en fejl i det (fx manglende adgang til pakken) gør ikke hele kørslen rød. Alle andre billeder skal lykkes.
+    continue-on-error: ${{ matrix.billede == 'frameo' }}
     strategy:
       fail-fast: false
       matrix:

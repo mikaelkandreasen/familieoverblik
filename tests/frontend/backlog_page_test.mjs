@@ -38,7 +38,7 @@ t("redigering: formular med titel, beskrivelse og kategori, escaped (også mod a
 // ── alle id'er findes ──
 const brugte = [...new Set([...js.matchAll(/\$\("([A-Za-z]+)"\)/g)].map(m => m[1]))], fundne = new Set([...html.matchAll(/\sid="([A-Za-z]+)"/g)].map(m => m[1]));
 t("alle $(\"…\")-id'er i scriptet findes i siden", brugte.every(i => fundne.has(i)), brugte.filter(i => !fundne.has(i)).join());
-t("siden bruger sprogmodulet med en fejlfanger og har temascriptet i <head>", /import\("\.\/sprog\.js"\)[\s\S]*\.catch\(e => console\.error\("sprog:"/.test(js) && /localStorage\.getItem\("familieoverblik-tema"\)/.test(html.slice(0, html.indexOf("<style>"))));
+t("siden bruger sprogmodulet med en fejlfanger og har temascriptet i <head>", /import\("\.\/sprog\.js"\)[\s\S]*\.catch\(e => console\.error\("sprog:"/.test(js) && /localStorage\.getItem\("familieoverblik-tema-valg"\)/.test(html.slice(0, html.indexOf("<style>"))));
 t("menuen på forsiden og login-siden kender siden", fs.readFileSync(ROD + "public_html/overblik.html", "utf8").includes('href="backlog.html">Backlog') && fs.readFileSync(ROD + "public_html/login.php", "utf8").includes("'backlog.html'") && /backlog\\\.html\)\?\$/.test(fs.readFileSync(ROD + "public_html/htaccess.txt", "utf8")) && fs.readFileSync(ROD + "public_html/htaccess.txt", "utf8").includes("^backlog\\.php"));
 // ── siden som helhed ──
 const AF = Object.getPrototypeOf(async function(){}).constructor;

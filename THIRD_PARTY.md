@@ -12,6 +12,10 @@
 
 Når du bygger og udgiver billederne, indeholder de disse biblioteker. Alle de nævnte licenser tillader det (MIT kræver, at licensteksten følger med; pakkerne indeholder den selv). Indeholder en afhængighed en anden licens, gælder den for den afhængighed.
 
+## Skrifter (SAEM-udseendet)
+
+`public_html/fonter/` indeholder SAEM Normal og SAEM Hand (udviklet ud fra Gelasio) under SIL Open Font License 1.1 (`public_html/fonter/OFL.txt`). De må bruges, indlejres og deles, men ikke sælges alene som font.
+
 ## Tjenester på nettet, der kontaktes (ingen kode herfra)
 
 Open-Meteo (vejr), Energi Data Service (elpriser), GoComics (tegneserien), JokeAPI, og valgfrit Strava, Microsoft Graph (indkøbslisten), Hyundai og Anthropic (oversættelse). De har **egne vilkår**, som du selv skal overholde som bruger, fx rimelig brug, kildeangivelse og begrænsninger på videredistribution af indhold. Licensen for dette projekt giver ingen rettigheder til deres indhold eller varemærker.

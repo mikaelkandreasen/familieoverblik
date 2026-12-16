@@ -11,12 +11,9 @@
 <meta name="apple-mobile-web-app-title" content="Overblik">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script>
-/* Farverne fra tema.php, husket i browseren, så siden ikke blinker i standardfarver. Samme blok i alle sider. */
-(function(){try{var t=JSON.parse(localStorage.getItem("familieoverblik-tema")||"null");if(t&&t.vars){var r=document.documentElement.style;for(var k in t.vars){if(/^--[a-z0-9-]+$/.test(k)&&/^#[0-9a-fA-F]{6}$/.test(t.vars[k]))r.setProperty(k,t.vars[k]);}}}catch(e){}})();
+/* SAEM-udseendet: lys eller mørk efter enhedens valg (Opsætning → Denne enhed → Udseende) eller enhedens egen indstilling. Samme blok i alle sider. */
+(function(){var e=document.documentElement,m=false;try{var v=localStorage.getItem("familieoverblik-tema-valg");m=v==="saemmoerk"||(v!=="saem"&&typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches)}catch(x){}e.className+=" saem"+(m?" saem-moerk":"")})();
 </script>
 <style>
 :root{
@@ -960,7 +957,18 @@ body.aftenvaegt #tomKort button.line:hover{background:rgba(255,255,255,.055)}
 body.aftenvaegt #tomKort button.line:active{background:rgba(255,255,255,.1)}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Spring til indhold: skjult, til et tastaturtryk (Tab) eller en skærmlæser når det. */
+.spring{position:absolute;left:8px;top:-60px;z-index:3000;padding:10px 14px;background:var(--ink);color:var(--paper);border-radius:var(--radius);font-size:14px;text-decoration:none}
+.spring:focus{top:8px}
+/* Berøringsskærme (telefon, tablet): mindst 44 px højt på knapperne i bunden, som også gælder uden vægvisning. */
+@media (pointer:coarse){.fod-knap{min-height:44px}.pil{min-height:44px}}
+/* Statusbånd: kun når noget er galt (gammel Aula-data, eller siden kan ikke nå serveren). Fremhævningsfarven med kortets farve som tekst klarer
+   kontrasten i alle temaer. Teksten i topbjælken står stadig, så en vægskærm uden bånd ikke mister noget. */
+.status-baand{margin:0 0 var(--gap);padding:10px 14px;background:var(--accent);color:var(--card);border-radius:var(--radius);font-size:14px;font-weight:600;line-height:1.35}
+.status-baand[hidden]{display:none}
+.status-baand p{margin:0}.status-baand p+p{margin-top:3px}
 </style>
+<link rel="stylesheet" href="saem.css">
 </head>
 <body>
 <div class="fd-band" id="fdBand" role="status" aria-live="polite">
@@ -968,8 +976,10 @@ body.aftenvaegt #tomKort button.line:active{background:rgba(255,255,255,.1)}
   <div class="fd-ind"><span class="fd-flag" id="fdFlagV" aria-hidden="true"></span><div><div class="fd-tit" id="fdTit"></div><div class="fd-sub" id="fdSub"></div></div><span class="fd-flag" id="fdFlagH" aria-hidden="true"></span></div>
   <div class="fd-konfetti" id="fdKonfetti" aria-hidden="true"></div>
 </div>
+<a class="spring" href="#stak">Spring til indhold</a>
 
 <h1 class="kun-oplaest">Familieoverblik</h1>
+<div class="status-baand" id="statusBaand" role="status" aria-live="polite" hidden></div>
 <header class="top" id="top" hidden>
   <span id="topWeek"></span>
   <span class="sep">·</span>
@@ -1288,13 +1298,10 @@ body.aftenvaegt #tomKort button.line:active{background:rgba(255,255,255,.1)}
       <a role="menuitem" href="index.html#ops">Opsætning</a>
     </div>
   </div>
-  <select class="fod-knap" id="temaValg" aria-label="Tema på denne enhed" title="Vælg lyst, varmt eller mørkt tema på netop denne enhed">
-    <option value="">Tema: som opsat</option>
-    <option value="auto">Tema: automatisk (lys/mørk)</option>
-    <option value="standard">Tema: lys</option>
-    <option value="varm">Tema: varm</option>
-    <option value="moerk">Tema: mørk</option>
-    <option value="hoj">Tema: høj kontrast</option>
+  <select class="fod-knap" id="temaValg" aria-label="Udseende på denne enhed" title="Vælg lys eller mørk på netop denne enhed. «Følg enheden» skifter med enhedens egen indstilling.">
+    <option value="auto">Udseende: følg enheden</option>
+    <option value="saem">Udseende: lys</option>
+    <option value="saemmoerk">Udseende: mørk</option>
   </select>
   <button type="button" class="fod-knap" id="fuldKnap" aria-pressed="false" hidden title="Vis siden i fuld skærm. Efter en genindlæsning går siden i fuld skærm igen ved første tryk (slås fra med «Afslut fuld skærm»).">Fuld skærm</button>
   <button type="button" class="fod-knap" id="layoutKnap">Tilpas layout</button>
@@ -1743,6 +1750,29 @@ window.addEventListener("resize", () => { if (vaeg) saetVaeg(true); });
 // er udeblevet — plus to timers slaek til en forsinket GitHub-koersel.
 const GAMMEL_TIMER = 26;
 const AFTEN_FRA = 17;            // FELTTEST aftenvaegtning, se CSS'en
+// ── Statusbånd ──────────────────────────────────────────────────
+// Hvad er galt lige nu? Ren funktion: {opdateret (ISO eller null), nu (ms), netFejl (tekst eller null)} → liste af sætninger (tom = alt er i orden).
+function statusLinjer({ opdateret, nu, netFejl, kalFejl }){
+  const ud = [];
+  if (netFejl) ud.push(String(netFejl));
+  if (opdateret){
+    const t = new Date(opdateret).getTime();
+    if (Number.isFinite(t) && (nu - t) / 36e5 > GAMMEL_TIMER) ud.push(`Aula er ikke hentet siden ${naarTekst(opdateret)}. Skemaet og ugebrevene kan være fra en tidligere uge.`);
+  }
+  if (Array.isArray(kalFejl) && kalFejl.length) ud.push(`${kalFejl.length === 1 ? "Kalenderen" : "Kalendrene"} ${kalFejl.slice(0, 3).map(x => `«${x}»`).join(", ")}${kalFejl.length > 3 ? ` og ${kalFejl.length - 3} til` : ""} kunne ikke hentes ved sidste forsøg. Aftaler derfra kan mangle eller være gamle.`);
+  return ud;
+}
+function visStatusBaand(){
+  const el = $("statusBaand");
+  if (!el) return;
+  let nf = null; try { nf = netFejl; } catch (e) { /* netFejl er ikke oprettet endnu (første tegning) */ }
+  let kf = []; try { kf = kalFejl; } catch (e) { /* ikke oprettet endnu */ }
+  const l = statusLinjer({ opdateret, nu: Date.now(), netFejl: nf, kalFejl: kf });
+  el.replaceChildren(...l.map(x => { const p = document.createElement("p"); p.textContent = x; return p; }));
+  el.hidden = l.length === 0;
+}
+// ── Slut statusbånd ──────────────────────────────────────────────
+
 function saetTidsting(){
   const el = $("topUpd");
   if (el){
@@ -1753,6 +1783,7 @@ function saetTidsting(){
       : `Opdateret ${naarTekst(opdateret)}`;
     el.classList.toggle("gammel", gammel);
   }
+  visStatusBaand();
   document.body.classList.toggle("aftenvaegt", new Date().getHours() >= AFTEN_FRA);
 }
 
@@ -3031,7 +3062,7 @@ function paths(){
           `planner/${nextWk.id}`, `aula/${nextWk.id}`, `ics/${nextWk.id}`,
           `aula/${nextWk2.id}`,   `ics/${nextWk2.id}`,
           "settings/recurring", "settings/birthdays", "settings/weather",
-          "settings/dated", "settings/important", "settings/notes", "settings/affald", "settings/visning"];
+          "settings/dated", "settings/important", "settings/notes", "settings/affald", "settings/visning", "settings/kalenderstatus"];
 }
 
 function applyDoc(path, doc){
@@ -3049,6 +3080,7 @@ function applyDoc(path, doc){
   else if (path === "settings/weather"){ weather = p || {}; }
   else if (path === "settings/affald"){ affald = p || {}; affaldTegn(); }
   else if (path === "settings/visning"){ jokeVisning(p); }
+  else if (path === "settings/kalenderstatus"){ kalFejl = Array.isArray(p?.fejl) ? p.fejl.filter(x => typeof x === "string").slice(0, 10) : []; visStatusBaand(); }
   else if (path === "settings/dated"){ datedItems = p?.items || []; }
   else if (path === "settings/important"){ important = p?.items || []; }
   else if (path === "settings/notes"){
@@ -3066,6 +3098,7 @@ function applyDoc(path, doc){
 // fejlen blev slugt af .catch(()=>{}) i pollingen. Samme taerskel som
 // vaegskaermens pollFails.
 let netFejl = null;
+let kalFejl = [];                 // navne på kalendere, hent.php ikke kunne hente (settings/kalenderstatus)
 let pollFejl = 0;
 let revs = {};        // sti -> seneste kendte rev, saa polling kun henter det aendrede
 
@@ -3074,6 +3107,7 @@ function visNetFejl(){
   if (!el) return;
   el.textContent = netFejl || "";
   el.hidden = !netFejl;
+  visStatusBaand();
 }
 
 // Pollingen hentede foer ALLE fjorten stier som hele dokumenter, hvert
@@ -4126,44 +4160,34 @@ function temaAnvend(vars){
     const v = alle[n];
     if (typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v)) st.setProperty(n, v); else st.removeProperty(n);
   }
+  // Browserens bjælke (Android, installeret app) får temaets panelfarve i stedet for den faste grønne.
+  try { const m = document.querySelector && document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", /^#[0-9a-f]{6}$/i.test(alle["--panel"] || "") ? alle["--panel"] : "#12302c"); } catch (e) { /* kun pynt */ }
   return alle;
 }
-// Tema på denne enhed: «Som opsat» (standard: farverne fra Opsætning, ens på alle enheder) eller et forvalg på netop denne enhed (fx mørkt på væggen om aftenen).
-// «Automatisk» følger enhedens lys/mørk-indstilling. Valget gemmes kun her, og så henter siden ikke serverens farver.
+// Udseende på denne enhed: SAEM i lys eller mørk. «Følg enheden» (standard) skifter med enhedens lys/mørk-indstilling; «Lys» og «Mørk» låser det.
+// Farverne ligger i saem.css (klassen «saem-moerk»). Opsætning → Farver gælder ikke længere, og ældre valg (Standard, Varm, Mørk, Høj kontrast) bliver til «Følg enheden».
 const TEMA_VALG_KEY = "familieoverblik-tema-valg";
-const TEMA_VALG_NAVNE = { standard: "Standard", varm: "Varm", moerk: "Mørk", hoj: "Høj kontrast" };
-const temaValgGyldigt = v => v === "auto" || Object.prototype.hasOwnProperty.call(TEMA_VALG_NAVNE, v);          // ikke «in»: «constructor» er ikke et tema
-let TEMAMOD = null, temaValg = (() => { try { const v = localStorage.getItem(TEMA_VALG_KEY) || ""; return temaValgGyldigt(v) ? v : ""; } catch { return ""; } })();
-function temaForvalg(valg){
-  if (!TEMAMOD || !valg) return null;
-  const moerkt = typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches;
-  return TEMAMOD.TEMA_PRESETS[valg === "auto" ? (moerkt ? "Mørk" : "Standard") : TEMA_VALG_NAVNE[valg]] || null;
+const TEMA_VALG_NAVNE = { saem: "SAEM", saemmoerk: "SAEM mørk" };
+const temaValgNorm = v => (v === "saem" || v === "saemmoerk") ? v : "auto";                  // alt andet, også «constructor» og gamle temaer: følg enheden
+let temaValg = (() => { try { return temaValgNorm(localStorage.getItem(TEMA_VALG_KEY) || ""); } catch { return "auto"; } })();
+const erMoerkEnhed = () => typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches;
+const erMoerkt = valg => valg === "saemmoerk" || (valg !== "saem" && erMoerkEnhed());
+/** Sætter klasserne (samme regel som i sidehovedet) og browserbjælkens farve. */
+function designAnvend(valg){
+  const cl = document.documentElement.classList, moerkt = erMoerkt(valg);
+  cl.add("saem"); cl.toggle("saem-moerk", moerkt);
+  try { const m = document.querySelector && document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", moerkt ? "#06142a" : "#0b1f3a"); } catch (e) { /* kun pynt */ }
 }
 function temaValgAnvend(valg, gem = true){
-  temaValg = temaValgGyldigt(valg) ? valg : "";
+  temaValg = temaValgNorm(valg);
+  designAnvend(temaValg);
   if ($("temaValg")) $("temaValg").value = temaValg;
-  if (gem){ try { if (temaValg) localStorage.setItem(TEMA_VALG_KEY, temaValg); else localStorage.removeItem(TEMA_VALG_KEY); } catch {} }
-  if (!temaValg){ hentTema(); return; }                                     // tilbage til serverens farver
-  const vars = temaForvalg(temaValg);
-  if (!vars) return;                                                        // modulet er ikke hentet endnu: den gemte kopi virker, til det er det
-  const alle = temaAnvend(vars);
-  try { localStorage.setItem(TEMA_KEY, JSON.stringify({ vars: alle })); } catch {}
+  if (gem){ try { if (temaValg === "auto") localStorage.removeItem(TEMA_VALG_KEY); else localStorage.setItem(TEMA_VALG_KEY, temaValg); } catch {} }
 }
-import("./tema-forvalg.js").then(m => { TEMAMOD = m; if ($("temaValg")) $("temaValg").value = temaValg; if (temaValg) temaValgAnvend(temaValg, false); }).catch(e => console.error("tema-forvalg:", e));
+temaValgAnvend(temaValg, false);
 if ($("temaValg")) $("temaValg").addEventListener("change", () => temaValgAnvend($("temaValg").value));
 if (typeof matchMedia === "function") matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (temaValg === "auto") temaValgAnvend("auto", false); });
-async function hentTema(){
-  if (temaValg) return;                                                     // et tema, valgt på denne enhed, går forud for serverens
-  try {
-    const r = await fetch("tema.php", { headers: HEAD, cache: "no-store", credentials: "same-origin" });
-    if (!r.ok) return;
-    const d = await r.json();
-    const vars = d && d.vars && typeof d.vars === "object" ? d.vars : {};
-    const alle = temaAnvend(vars);
-    try { localStorage.setItem(TEMA_KEY, JSON.stringify({ vars: alle })); } catch {}
-  } catch (e){ console.error("tema:", e); }
-}
-hentTema(); setInterval(hentTema, 600000);
+async function hentTema(){}                                                   // serverens farver (tema.php) bruges ikke: SAEM-farverne ligger i saem.css
 
 // ── Fødselsdage: flag og tema ───────────────────────────────────────
 // Familiens fødselsdage står i config.js (PEOPLE[].birthday, «dd.mm» eller «dd.mm.åååå», sat i guiden og under Opsætning → Familie).

@@ -488,7 +488,7 @@ function job_ics(): string
     }
 
     $total = 0; $feeds = 0;
-    $status = [];
+    $status = []; $fejlede = [];
     foreach ($feedList as $i => $feed) {
         $before = $total;
         try {
@@ -526,9 +526,12 @@ function job_ics(): string
         } catch (Throwable $e) {
             hlog("  feed " . ($feed['person'] ?? $feed['tag'] ?? $i) . " sprunget over: {$e->getMessage()}");
             $status[$feed['id']] = ['ok' => false, 'at' => date('c'), 'error' => $e->getMessage()];
+            // Kun et navn til forsiden (aldrig adressen eller fejlteksten): teksten fra «Navn», ellers personen eller mærket.
+            $fejlede[] = mb_substr(trim((string)($feed['label'] ?? '')) ?: trim((string)($feed['person'] ?? '')) ?: trim((string)($feed['tag'] ?? '')) ?: 'en kalender', 0, 40);
         }
     }
     if (function_exists('feeds_status_write')) feeds_status_write($status);
+    try { store_write('settings/kalenderstatus', (object)['opdateret' => date('c'), 'fejl' => array_values(array_unique($fejlede))]); } catch (Throwable) { /* statusbåndet er pynt */ }
 
     foreach ($weeks as $wid => $w) {
         // Heldagsposter først, derefter efter klokkeslæt

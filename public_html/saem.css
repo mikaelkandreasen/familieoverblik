@@ -1,0 +1,66 @@
+/* saem.css: SAEM-udseendet i Familieoverblik (farver, skrifter og former). Det er appens eneste udseende.
+ * © SAEM. Designet (farver, former, skrifter-tilpasning, tekstregler) er omfattet af LICENSE-DESIGN.md og er IKKE under MIT. Skrifterne (fonter/) er SIL Open Font License 1.1 (fonter/OFL.txt).
+ * Klassen «saem» sættes altid af sidehovedet; «saem-moerk» sættes, når enheden er mørk (valget på enheden: følg enheden, lys eller mørk).
+ * Farverne nederst er genereret ud fra tema-forvalg.js og har !important, så de gælder uanset, hvad Opsætning → Farver har gemt.
+ * Brandguiden: SAEM Hand til store, korte tekster. SAEM Normal til overskrifter. Guld sparsomt, på lys baggrund kun den mørke guld. Ingen skygger. */
+
+@font-face{font-family:"SAEM Normal";src:url("fonter/saem-normal-regular.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"SAEM Normal";src:url("fonter/saem-normal-italic.woff") format("woff");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"SAEM Normal";src:url("fonter/saem-normal-bold.woff") format("woff");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"SAEM Hand";src:url("fonter/saem-hand.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+
+html.saem{
+  --saem-serif:"SAEM Normal",Georgia,"Times New Roman",serif;
+  --saem-hand:"SAEM Hand","SAEM Normal",Georgia,serif;
+  --saem-sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --saem-guld:#c9a66b;          /* kun på navy */
+  --saem-guld-moerk:#8a6a2f;    /* på lys baggrund */
+  --saem-fokus:#8a6a2f;
+  --radius:3px;
+}
+html.saem.saem-moerk{--saem-fokus:#c9a66b}
+
+/* Brødtekst: systemskriften, som på SAEMs hjemmeside. Overskrifter: SAEM Normal. */
+html.saem body{font-family:var(--saem-sans)}
+html.saem h1,html.saem h2,html.saem h3,
+html.saem .serif,
+html.saem .card-head h2,html.saem .tomorrow-day .name,html.saem .d5 .nm,html.saem .dish,html.saem .vejr-hd h2,html.saem .vejr-hd h2 *,
+html.saem .week,html.saem .dag-navn,html.saem .f-over,html.saem .d-title{font-family:var(--saem-serif);font-weight:400;letter-spacing:0}
+html.saem .week,html.saem .dag-navn{font-weight:700}
+/* Store, korte tekster: SAEM Hand (fra ca. 24 px). */
+html.saem .today h2{font-family:var(--saem-hand);font-weight:400;letter-spacing:0}
+
+/* Fokus som på SAEMs hjemmeside. */
+html.saem :focus-visible{outline:3px solid var(--saem-fokus);outline-offset:3px}
+html.saem .today :focus-visible,html.saem .lay-panel :focus-visible{outline-color:var(--saem-guld)}
+
+/* Kort: tynd streg, lille radius, en kort guldlinje under titlen (ét understreg pr. titel, som i brandguiden). */
+html.saem .card{border-color:var(--rule-soft)}
+html.saem .card-head h2::after{content:"";display:block;width:28px;height:2px;background:var(--saem-guld-moerk);margin-top:5px}
+html.saem.saem-moerk .card-head h2::after{background:var(--saem-guld)}
+html.saem .today h2::after{content:none}
+html.saem .today{border-top:3px solid var(--saem-guld)}
+
+/* Knapper og valg: navy med guld, som SAEMs egne. */
+html.saem .now,html.saem .fod-fast{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+html.saem .fod-knap,html.saem .pil{border-color:var(--rule-soft)}
+html.saem .fod-knap:hover,html.saem .pil:hover{border-color:var(--saem-guld-moerk)}
+html.saem.saem-moerk .fod-knap:hover,html.saem.saem-moerk .pil:hover{border-color:var(--saem-guld)}
+html.saem a{text-decoration-color:var(--saem-guld-moerk)}
+html.saem.saem-moerk a{text-decoration-color:var(--saem-guld)}
+
+/* Sider-menuen (sidemenu.js) og dens Udseende-valg. */
+html.saem .fo-sider-knap{background:var(--ink);color:var(--paper);border-color:var(--ink);font-family:var(--saem-sans)}
+html.saem .fo-sider-knap:hover{border-color:var(--saem-guld)}
+html.saem .fo-sider-liste{border-color:var(--rule-soft);border-top:3px solid var(--saem-guld-moerk)}
+html.saem.saem-moerk .fo-sider-liste{border-top-color:var(--saem-guld)}
+html.saem .fo-sider-liste a[aria-current=page]{border-left:3px solid var(--saem-guld-moerk)}
+html.saem.saem-moerk .fo-sider-liste a[aria-current=page]{border-left-color:var(--saem-guld)}
+
+/* Mørk tilstand: primærknappen er guld med navy tekst (brandguiden). */
+html.saem.saem-moerk .now,html.saem.saem-moerk .fod-fast,html.saem.saem-moerk .fo-sider-knap{background:var(--saem-guld);color:#0b1f3a;border-color:var(--saem-guld)}
+
+/* ── SAEM-farver (genereret af vaerktoej/saem_farver.mjs ud fra tema-forvalg.js: ret ikke i hånden) ── */
+html.saem{--paper:#f7f6f2 !important;--card:#ffffff !important;--card-weekend:#edebe3 !important;--ink:#0b1f3a !important;--ink-soft:#33445e !important;--ink-faint:#5a6b85 !important;--rule:#0b1f3a !important;--rule-soft:#cfcbbd !important;--panel:#0b1f3a !important;--panel-ink:#f7f6f2 !important;--panel-soft:#c5d0e0 !important;--panel-rule:#243a5c !important;--tint-blue:#e6edf6 !important;--tint-pink:#f5ebe7 !important;--tint-yellow:#f4ecd6 !important;--accent:#7d5f26 !important;--p-1:#4a5c75 !important;--p-2:#6d3f6d !important;--p-3:#173e6e !important;--p-4:#1a5929 !important;--p-5:#8a5a1c !important;--p-6:#8a2b4a !important;--p-7:#0f6b6b !important;--p-8:#7a5c00 !important;--p-9:#4b3f8f !important;--p-10:#a33b20 !important;--p-11:#3d6b00 !important;--p-12:#6b4a2e !important;--pk-1:#4a5c75 !important;--pp-1:#808d9e !important;--pk-2:#6d3f6d !important;--pp-2:#a082a0 !important;--pk-3:#173e6e !important;--pp-3:#748ba8 !important;--pk-4:#1a5929 !important;--pp-4:#6a9374 !important;--pk-5:#8a5a1c !important;--pp-5:#a78355 !important;--pk-6:#8a2b4a !important;--pp-6:#b37589 !important;--pk-7:#0f6b6b !important;--pp-7:#579797 !important;--pk-8:#7a5c00 !important;--pp-8:#9b8540 !important;--pk-9:#4b3f8f !important;--pp-9:#8a82b6 !important;--pk-10:#a33b20 !important;--pp-10:#bf7663 !important;--pk-11:#3d6b00 !important;--pp-11:#6e9040 !important;--pk-12:#6b4a2e !important;--pp-12:#9f8977 !important}
+html.saem.saem-moerk{--paper:#0b1f3a !important;--card:#122b4d !important;--card-weekend:#0f2342 !important;--ink:#f7f6f2 !important;--ink-soft:#c5d0e0 !important;--ink-faint:#9fb0c8 !important;--rule:#6c84a8 !important;--rule-soft:#243a5c !important;--panel:#06142a !important;--panel-ink:#f7f6f2 !important;--panel-soft:#b9c6da !important;--panel-rule:#243a5c !important;--tint-blue:#16304f !important;--tint-pink:#3a2c36 !important;--tint-yellow:#3b3322 !important;--accent:#c9a66b !important;--p-1:#a9b8c4 !important;--p-2:#cf9fcf !important;--p-3:#86ade6 !important;--p-4:#6fcf8a !important;--p-5:#e3a96f !important;--p-6:#e49ab5 !important;--p-7:#6fd0d0 !important;--p-8:#e2c25b !important;--p-9:#a99ce8 !important;--p-10:#f0a58a !important;--p-11:#afcb6b !important;--p-12:#cba98a !important;--pk-1:#a9b8c4 !important;--pp-1:#a9b8c4 !important;--pk-2:#cf9fcf !important;--pp-2:#cf9fcf !important;--pk-3:#86ade6 !important;--pp-3:#86ade6 !important;--pk-4:#6fcf8a !important;--pp-4:#6fcf8a !important;--pk-5:#e3a96f !important;--pp-5:#e3a96f !important;--pk-6:#e49ab5 !important;--pp-6:#e49ab5 !important;--pk-7:#6fd0d0 !important;--pp-7:#6fd0d0 !important;--pk-8:#e2c25b !important;--pp-8:#e2c25b !important;--pk-9:#a99ce8 !important;--pp-9:#a99ce8 !important;--pk-10:#f0a58a !important;--pp-10:#f0a58a !important;--pk-11:#afcb6b !important;--pp-11:#afcb6b !important;--pk-12:#cba98a !important;--pp-12:#cba98a !important}
+/* ── Slut: SAEM-farver ── */

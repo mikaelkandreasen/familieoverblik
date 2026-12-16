@@ -27,7 +27,7 @@ for navn in ("web", "aula", "bil", "cron", "frameo"):
 for navn in ("aula", "bil"):
     d = L(f"docker/{navn}/Dockerfile")
     t(f"Dockerfile {navn}: Python-versionen er et argument (fallback i workflow)", re.match(r"(#.*\n)*ARG PYTHON_VERSION=3\.1\d\nFROM python:\$\{PYTHON_VERSION\}-slim", d))
-t("Dockerfile web: python3 (ikke python3-minimal, som mangler json/tarfile), tzdata og de rigtige Apache-moduler", "install -y --no-install-recommends python3 tzdata" in L("docker/web/Dockerfile") and "python3-minimal" not in L("docker/web/Dockerfile") and "a2enmod rewrite headers" in L("docker/web/Dockerfile"))
+t("Dockerfile web: python3 (ikke python3-minimal, som mangler json/tarfile), tzdata og de rigtige Apache-moduler", "install -y --no-install-recommends python3 python3-cryptography tzdata" in L("docker/web/Dockerfile") and "python3-minimal" not in L("docker/web/Dockerfile") and "a2enmod rewrite headers" in L("docker/web/Dockerfile"))
 t("Dockerfile web: entrypoint og bootstrap lægges ind, og datavolumet er erklæret", "ENTRYPOINT" in L("docker/web/Dockerfile") and "VOLUME /var/www/ugeplan-data" in L("docker/web/Dockerfile"))
 t("Dockerfile aula: PYTHONPATH finder tilføjelsen og config.py fra volumet, og tilstanden ligger i volumet", "PYTHONPATH=/patch:/data/private/aula-config" in L("docker/aula/Dockerfile") and "AULA_STATE_DIR=/data/private/aula-state" in L("docker/aula/Dockerfile"))
 t("Dockerfile aula: aula==1.16.0 og Python 3.14 som standard (aula 1.x kræver mindst 3.14)", "aula==1.16.0" in L("docker/aula/Dockerfile") and "ARG PYTHON_VERSION=3.14" in L("docker/aula/Dockerfile"))
