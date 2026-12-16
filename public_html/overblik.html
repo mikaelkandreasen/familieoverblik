@@ -934,14 +934,14 @@ body.vaeg dialog.skema{width:min(1100px,calc(96vw / var(--vz,1)))}
    selektorer delte linje med .today-paletten. Skal den vaek: slet denne
    blok, AFTEN_FRA og linjen med "aftenvaegt" i saetTidsting(). */
 body.aftenvaegt .today{
-  --panel:#FFFFFF; --panel-ink:var(--ink); --panel-soft:var(--ink-soft);
+  --panel:var(--card,#FFFFFF); --panel-ink:var(--ink); --panel-soft:var(--ink-soft);
   --panel-rule:var(--rule-soft);
   --p-1:var(--pk-1,#52616D); --p-2:var(--pk-2,#784078); --p-3:var(--pk-3,#173E6E); --p-4:var(--pk-4,#1A5929); --p-5:var(--pk-5,#92561A); --p-6:var(--pk-6,#8A2B4A); --p-7:var(--pk-7,#0F6B6B); --p-8:var(--pk-8,#7A5C00); --p-9:var(--pk-9,#4B3F8F); --p-10:var(--pk-10,#A33B20); --p-11:var(--pk-11,#3D6B00); --p-12:var(--pk-12,#6B4A2E);
   --p-alle:var(--ink-faint);
   border:1px solid var(--rule)}
-body.aftenvaegt .today .t-rem:hover{background:rgba(20,32,28,.035)}
+body.aftenvaegt .today .t-rem:hover{background:var(--tint-blue,rgba(20,32,28,.035))}
 body.aftenvaegt .today .t-rem .mark{border-color:var(--rule)}
-body.aftenvaegt .today .t-rem.done .mark{background:var(--accent);border-color:var(--accent);color:#fff}
+body.aftenvaegt .today .t-rem.done .mark{background:var(--accent);border-color:var(--accent);color:var(--card,#fff)}
 body.aftenvaegt.kilder .today .kilde{color:var(--ink-faint)}
 body.aftenvaegt.kilder .today .kilde em{color:var(--ink-soft)}
 body.aftenvaegt #tomKort{

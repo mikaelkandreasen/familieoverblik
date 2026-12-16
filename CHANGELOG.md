@@ -16,6 +16,14 @@ dine data og indstillinger. Se afsnittet «Versioner og opdatering» i `LOKAL-GU
 > Udgaverne **1.0.0 til 1.8.0** blev ikke udgivet enkeltvis. De er samlet bagud ud fra rækkefølgen, funktionerne
 > blev bygget i (november 2026). Fra 2.0.0 skrives hver udgave her, når den laves.
 
+## [3.20.5] – 2026-12-16
+
+**Opdatering fra 3.20.x:** push, vent på grøn kørsel i Actions, tryk Redeploy, og genindlæs siden to gange.
+
+### Rettet
+- **Mørk tilstand om aftenen:** efter kl. 18 gjorde aftenvisningen kortet «I dag» hvidt med fast farve, mens teksten stadig var lys. Kortet bruger nu kortets farve fra temaet (mørk navy i mørk, hvid i lys).
+- Opsætning → Farver bruges ikke længere; farverne vælges under Opsætning → Denne enhed → Udseende (Følg enheden, Lys eller Mørk).
+
 ## [3.20.4] – 2026-12-16
 
 **Opdatering fra 3.20.x:** læg filerne ind i repoet, push, vent på grøn kørsel i Actions, og tryk Redeploy.
