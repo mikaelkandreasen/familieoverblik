@@ -335,11 +335,11 @@ html.ps-aktiv::-webkit-scrollbar,html.ps-aktiv body::-webkit-scrollbar{display:n
 .card-head .ico{width:23px;height:23px;border-radius:4px;background:var(--tint-pink);
                 display:grid;place-items:center;flex:0 0 auto;color:var(--accent)}
 .card-head .ico svg{width:13px;height:13px}
-.card.pink .card-head .ico{background:#fff}
+.card.pink .card-head .ico{background:var(--card,#fff)}
 .card-head .spacer{flex:1}
 .pill{font-size:11px;letter-spacing:.02em;color:var(--ink-soft);background:var(--tint-blue);
       border-radius:20px;padding:3px 9px;white-space:nowrap}
-.card.blue .pill{background:#fff}
+.card.blue .pill{background:var(--card,#fff)}
 .pill[hidden]{display:none}
 .eyebrow-sm{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)}
 
@@ -350,7 +350,7 @@ html.ps-aktiv::-webkit-scrollbar,html.ps-aktiv body::-webkit-scrollbar{display:n
 .fold:hover{border-color:var(--rule);color:var(--ink)}
 .fold svg{width:12px;height:12px;transition:transform .15s ease}
 .fold[aria-expanded="true"] svg{transform:rotate(180deg)}
-.card.pink .fold{border-color:#EBD2CB;background:#fff}
+.card.pink .fold{border-color:var(--rule-soft,#EBD2CB);background:var(--card,#fff)}
 
 /* ── Ugebrev ──────────────────────────────────────────────────── */
 .letters{display:grid;gap:var(--gap);grid-template-columns:repeat(auto-fit,minmax(310px,1fr))}
@@ -523,7 +523,7 @@ html.ps-aktiv::-webkit-scrollbar,html.ps-aktiv body::-webkit-scrollbar{display:n
    staar stadig der), andet tryk paa den samme, nu gennemstregede note
    fjerner den for godt. */
 .note-add-btn{width:22px;height:22px;flex:0 0 auto;border-radius:50%;border:1px solid var(--rule);
-  background:#fff;color:var(--ink-soft);font-size:15px;line-height:1;display:grid;place-items:center}
+  background:var(--card,#fff);color:var(--ink-soft);font-size:15px;line-height:1;display:grid;place-items:center}
 .note-add-btn:hover{background:var(--paper);color:var(--ink)}
 .note-form{display:flex;flex-wrap:wrap;align-items:center;margin-top:8px;padding-top:8px;border-top:1px dashed var(--rule-soft)}
 .note-form[hidden]{display:none}
@@ -549,7 +549,7 @@ html.ps-aktiv::-webkit-scrollbar,html.ps-aktiv body::-webkit-scrollbar{display:n
 .note-kal-valg input{flex:0 0 auto;min-width:0}
 .note-kal-valg input[type=checkbox]{width:16px;height:16px;border:none;padding:0}
 .note-kal-valg input[type=date],.note-kal-valg select{font:inherit;font-size:14px;color:var(--ink);
-  background:#fff;border:1px solid var(--rule);border-radius:var(--radius);padding:4px 6px}
+  background:var(--card,#fff);border:1px solid var(--rule);border-radius:var(--radius);padding:4px 6px}
 .note-kal-valg select:disabled{opacity:.4}
 .note-kal-send{margin-left:auto;font-size:14px;font-weight:600;color:#fff;background:var(--accent);
   padding:6px 12px;border-radius:var(--radius)}
@@ -608,11 +608,11 @@ button.line + button.line{border-top:1px solid var(--rule-soft)}
 .msg{display:flex;gap:12px;align-items:center;padding:9px 0;font-size:14px}
 .msg + .msg{border-top:1px solid var(--rule-soft)}
 .msg .kind{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);
-           background:#fff;border-radius:2px;padding:3px 7px;flex:0 0 auto;min-width:44px;text-align:center}
+           background:var(--card,#fff);border-radius:2px;padding:3px 7px;flex:0 0 auto;min-width:44px;text-align:center}
 .msg .body{min-width:0;flex:1}
 .msg .body .sub{display:block;font-size:12px;color:var(--ink-soft);margin-top:1px}
 .msg .go{border:1px solid var(--rule);border-radius:2px;padding:7px 11px;font-size:13px;
-         white-space:nowrap;flex:0 0 auto;background:#fff;text-decoration:none;color:inherit}
+         white-space:nowrap;flex:0 0 auto;background:var(--card,#fff);text-decoration:none;color:inherit}
 
 /* ── Aftensmad ────────────────────────────────────────────────── */
 /* Aftensmaden sidder nu i det moerke panel. Den hoerer til i dag, og som

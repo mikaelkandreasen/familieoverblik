@@ -57,6 +57,10 @@ html.saem.saem-moerk .fo-sider-liste{border-top-color:var(--saem-guld)}
 html.saem .fo-sider-liste a[aria-current=page]{border-left:3px solid var(--saem-guld-moerk)}
 html.saem.saem-moerk .fo-sider-liste a[aria-current=page]{border-left-color:var(--saem-guld)}
 
+/* Felter og valg: tekstfarven følger temaet (ellers er den browserens sorte på en mørk flade). */
+html.saem input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),html.saem select,html.saem textarea{color:var(--ink);background-color:var(--card)}
+html.saem ::placeholder{color:var(--ink-faint);opacity:1}
+
 /* Mørk tilstand: primærknappen er guld med navy tekst (brandguiden). */
 html.saem.saem-moerk .now,html.saem.saem-moerk .fod-fast,html.saem.saem-moerk .fo-sider-knap{background:var(--saem-guld);color:#0b1f3a;border-color:var(--saem-guld)}
 

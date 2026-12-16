@@ -1,0 +1,11 @@
+# Hold alle tekstfiler på LF, så GitHub Desktop på Windows ikke advarer om linjeskift.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff2 binary
+*.woff binary
+*.zip binary
+*.fokrypt binary

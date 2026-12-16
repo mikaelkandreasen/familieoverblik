@@ -16,6 +16,24 @@ dine data og indstillinger. Se afsnittet «Versioner og opdatering» i `LOKAL-GU
 > Udgaverne **1.0.0 til 1.8.0** blev ikke udgivet enkeltvis. De er samlet bagud ud fra rækkefølgen, funktionerne
 > blev bygget i (november 2026). Fra 2.0.0 skrives hver udgave her, når den laves.
 
+## [3.20.4] – 2026-12-16
+
+**Opdatering fra 3.20.x:** læg filerne ind i repoet, push, vent på grøn kørsel i Actions, og tryk Redeploy.
+
+### Rettet
+- Ny `.gitattributes` holder tekstfiler på LF. GitHub Desktop på Windows advarer ikke længere om linjeskift i `billeder.yml`.
+
+## [3.20.3] – 2026-12-16
+
+**Opdatering fra 3.20.x:** læg filerne ind i repoet, push, vent på grøn kørsel i Actions, og tryk Redeploy. Genindlæs siderne to gange.
+
+### Rettet
+- **Mørk tilstand: tekst i de lyse bokse kunne ikke læses.** Små mærker, ikoner, felter og valg på forsiden og i opsætningen havde en fast hvid baggrund med lys tekst oveni. De bruger nu kortets farve (hvid i lys, mørk navy i mørk), og felter og valg får tekstfarve fra temaet. «Chips» i opsætningen bruger den tonede blå fra temaet.
+- Hvide flader er bevaret, hvor de skal være hvide: QR-koder og tegneserien.
+
+### Prøver
+En ny prøve fejler, hvis en side igen får en fast hvid baggrund bag tekst. Set i en rigtig browser er kun siden `backlog.html`; forsiden og opsætningen med rigtige data er ikke set i mørk tilstand her.
+
 ## [3.20.2] – 2026-12-16
 
 **Opdatering fra 3.20.x:** læg filerne ind i repoet og push (GitHub Desktop). Når Actions er grøn, tryk Redeploy i Dockhand. **Én gang:** hvis din stack i Dockhand er en kopi af `compose.yaml` (ikke hentet fra repoet), skal den nye `compose.yaml` ind dér.

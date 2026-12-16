@@ -159,9 +159,9 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;tex
 
 /* Aftensmad rettes paa stedet. En tom dag har stiplet, varm kant. */
 input.mad{width:100%;padding:10px 11px;font:inherit;font-size:16px;border:1px solid var(--rule);
-  border-radius:var(--radius);background:#fff;min-height:44px}
+  border-radius:var(--radius);background:var(--card,#fff);min-height:44px}
 input.mad.mangler:placeholder-shown{border-style:dashed;border-color:#E0B3A0;background:#FBEDE6}
-input.mad:focus{border-color:var(--ink);border-style:solid;background:#fff;outline:none}
+input.mad:focus{border-color:var(--ink);border-style:solid;background:var(--card,#fff);outline:none}
 
 /* Fra kalender og skole: kan ikke rettes her, og skal ikke se ud som om */
 .ro-linje{display:flex;gap:8px;align-items:baseline;font-size:14px;color:var(--ink-soft);padding:4px 0}
@@ -217,7 +217,7 @@ input.mad:focus{border-color:var(--ink);border-style:solid;background:#fff;outli
 .kort{background:var(--card);border:1px solid var(--rule-soft);border-radius:var(--radius);padding:4px 12px}
 .fd-form{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);padding:12px;display:grid;gap:10px}
 .fd-felter{display:grid;grid-template-columns:120px 1fr;gap:8px}
-.fd-form input{width:100%;padding:10px 11px;font:inherit;font-size:16px;border:1px solid var(--rule);border-radius:var(--radius);background:#fff;min-height:44px}
+.fd-form input{width:100%;padding:10px 11px;font:inherit;font-size:16px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--card,#fff);min-height:44px}
 .fd-form input[aria-invalid="true"]{border-color:#A63A17;background:#FBEDE6}
 .fd-form .fejl{font-size:13.5px;color:#A63A17}
 .fd-form .fejl:empty{display:none}
@@ -269,7 +269,7 @@ dialog::backdrop{background:rgba(20,32,44,.42)}
 .d-sub{font-size:13px;color:var(--ink-soft);margin-top:2px}
 .d-body{padding:14px 18px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;min-height:0;flex:1 1 auto}
 label{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:5px;font-weight:600}
-input[type=text],input[type=time],textarea{width:100%;padding:11px 12px;font:inherit;font-size:16px;border:1px solid var(--rule);border-radius:var(--radius);background:#fff;font-family:inherit}
+input[type=text],input[type=time],textarea{width:100%;padding:11px 12px;font:inherit;font-size:16px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--card,#fff);font-family:inherit}
 .row{display:flex;gap:12px}
 .row>*{flex:1}
 .who-pick{display:flex;flex-wrap:wrap;gap:6px}
@@ -281,7 +281,7 @@ input[type=text],input[type=time],textarea{width:100%;padding:11px 12px;font:inh
 .who-pick button[aria-pressed=true] .dot{box-shadow:0 0 0 1.5px #fff}
 input.hurtig{border:1.5px solid var(--ink)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;min-height:24px;margin-top:7px}
-.chip{font-size:12.5px;padding:3px 9px;border-radius:12px;background:#E3EDF7;color:var(--p-3);font-weight:500}
+.chip{font-size:12.5px;padding:3px 9px;border-radius:12px;background:var(--tint-blue,#E3EDF7);color:var(--p-3);font-weight:500}
 .chip.tom{background:none;color:var(--ink-faint);font-weight:400;font-style:italic;padding-left:0}
 .eller{font-size:12px;color:var(--ink-faint);display:flex;align-items:center;gap:8px;margin-top:12px}
 .eller::before,.eller::after{content:"";height:1px;background:var(--rule-soft);flex:1}
@@ -317,7 +317,7 @@ input.hurtig{border:1.5px solid var(--ink)}
    regel staar baade listen og formularen fremme paa en gang — samme faelde
    som .dag-krop og .note-form. */
 .d-body[hidden],.d-foot[hidden],.k-msg[hidden],.k-test-res[hidden]{display:none}
-input[type=url]{width:100%;padding:11px 12px;font:inherit;font-size:16px;border:1px solid var(--rule);border-radius:var(--radius);background:#fff}
+input[type=url]{width:100%;padding:11px 12px;font:inherit;font-size:16px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--card,#fff)}
 .k-row{display:flex;align-items:center;gap:10px;border-left:3px solid var(--c,var(--p-alle));padding-left:10px}
 .k-main{flex:1;min-width:0;display:flex;gap:10px;align-items:flex-start;text-align:left;min-height:44px;padding:6px 0}
 .k-ikon{font-size:20px;line-height:1.2;width:26px;text-align:center;flex:0 0 auto}
@@ -346,7 +346,7 @@ input[type=url]{width:100%;padding:11px 12px;font:inherit;font-size:16px;border:
 .k-hold-tip{font-size:13px;line-height:1.5;background:rgba(20,32,44,.05);padding:8px 10px;border-radius:var(--radius);margin-top:8px}
 .k-hold-tip a{text-decoration:underline}
 .ind-add{display:flex;gap:8px}
-.ind-add input{flex:1;min-width:0;padding:11px 12px;font:inherit;font-size:16px;border:1px solid var(--rule);border-radius:var(--radius);background:#fff}
+.ind-add input{flex:1;min-width:0;padding:11px 12px;font:inherit;font-size:16px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--card,#fff)}
 .ind-rows{display:flex;flex-direction:column}
 .ind-row{display:flex;align-items:center;gap:12px;min-height:48px;width:100%;text-align:left;border-bottom:1px solid var(--rule);padding:6px 0;font-size:16px;line-height:1.3}
 .ind-row small{color:var(--ink-soft);font-size:12px}
@@ -357,7 +357,7 @@ input[type=url]{width:100%;padding:11px 12px;font:inherit;font-size:16px;border:
 .ind-trin ol{margin:6px 0 0 18px}
 .ind-trin li{margin-top:4px}
 .ind-trin code{font-size:12px;background:rgba(20,32,44,.05);padding:1px 4px;border-radius:2px;overflow-wrap:anywhere}
-textarea#indRed{width:100%;padding:11px 12px;font:inherit;font-size:14px;border:1px solid var(--rule);border-radius:var(--radius);background:#fff;resize:vertical}
+textarea#indRed{width:100%;padding:11px 12px;font:inherit;font-size:14px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--card,#fff);resize:vertical}
 a.k-test{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
 #indHent[hidden]{display:none}
 .fam-pers{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.5fr) auto;gap:8px;margin:6px 0;align-items:center}
@@ -406,7 +406,7 @@ a.k-test{display:inline-flex;align-items:center;text-decoration:none;color:var(-
 .bi-tile button{position:absolute;top:2px;right:2px;min-width:36px;min-height:36px;border:none;border-radius:4px;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:1}
 .bi-tile .bi-drej{position:absolute;left:2px;bottom:2px;display:flex;gap:4px}
 .bi-tile .bi-drej button{position:static;min-width:36px;min-height:36px;font-size:20px}
-.st-in{width:100%;padding:11px 12px;font:inherit;font-size:16px;border:1px solid var(--rule);border-radius:var(--radius);background:#fff}
+.st-in{width:100%;padding:11px 12px;font:inherit;font-size:16px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--card,#fff)}
 textarea.st-in{font-size:14px;resize:vertical}
 .st-row{display:flex;align-items:center;gap:10px;min-height:52px;border-left:3px solid var(--c,var(--p-alle));padding:6px 0 6px 10px}
 .st-navn{flex:1;min-width:0;font-size:15px}

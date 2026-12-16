@@ -40,4 +40,10 @@ t("en side uden <main> får intet spring-link og ingen fejl", d.body.children.le
 t("linket er kun synligt ved fokus (stilen flytter det ud af skærmen og tilbage)", /\.fo-spring\{position:absolute;left:8px;top:-60px/.test(kilde) && /\.fo-spring:focus\{top:8px\}/.test(kilde));
 const ov = les("overblik.html");
 t("temaets panelfarve bliver til browserbjælkens farve (theme-color), og en fejl dér er uskadelig", /meta\[name="theme-color"\]/.test(ov) && /alle\["--panel"\]/.test(ov) && /kun pynt/.test(ov));
+// 3. mørk tilstand: ingen hårdkodede hvide flader bag tekst (de gav lys tekst på hvid). QR-koder, tegneserie og print må være hvide.
+for (const f of ["overblik", "index", "gaest-wifi"]) {
+  const dårlige = les(f + ".html").split("\n").map((l, i) => [i + 1, l]).filter(([, l]) => /background:\s*#fff\b/i.test(l) && !/qr svg|@media print|\.tg-strip|<img|\.to-qr/.test(l));
+  t(`${f}.html: ingen hårdkodet hvid baggrund bag tekst (brug var(--card))`, dårlige.length === 0, dårlige.map(x => x[0]).join(","));
+}
+t("felter og valg får tekstfarve og baggrund fra temaet i saem.css", /html\.saem select,html\.saem textarea\{color:var\(--ink\);background-color:var\(--card\)\}/.test(les("saem.css")));
 console.log(T.filter(Boolean).length + "/" + T.length); process.exit(T.every(Boolean) ? 0 : 1);

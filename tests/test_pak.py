@@ -6,7 +6,7 @@ ok_all = True
 def t(n, c, x=""):
     global ok_all; ok_all &= bool(c); print("ok  " if c else "FEJL", n, "" if c else x)
 # En upload i browseren til GitHub tager ikke filer med punktum med: et repo kan mangle .github og .gitignore, og prøverne må ikke kræve dem (det fik hele workflowet til at fejle)
-PUNKT_FINDES = [f for f in (".github/workflows/billeder.yml", ".gitignore") if os.path.exists(os.path.join(ROD, f))]
+PUNKT_FINDES = [f for f in (".github/workflows/billeder.yml", ".gitignore", ".gitattributes") if os.path.exists(os.path.join(ROD, f))]
 ud = tempfile.mkdtemp(prefix="fo-pak-"); z, n = P.lav_zip(ud); g, tekst = P.lav_guide(ud)
 v = open(os.path.join(ROD, "VERSION")).read().strip(); Z = zipfile.ZipFile(z); navne = Z.namelist()
 t("zip-filen hedder familieoverblik-<VERSION>.zip, og alt ligger i mappen «familieoverblik/»", os.path.basename(z) == f"familieoverblik-{v}.zip" and all(x.startswith("familieoverblik/") for x in navne), navne[:3])
