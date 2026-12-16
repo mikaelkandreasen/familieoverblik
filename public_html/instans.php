@@ -75,4 +75,9 @@ if ($method === 'GET') {
 if ($method !== 'POST') in_fail(405, 'kun GET og POST');
 [$kode, $svar] = in_py(['anvend'], $raw);
 $j = json_decode($svar, true);
+if (is_file("$lib/admin.php")) {                                      // loggen gemmer kun, HVILKE felter der blev rettet, aldrig værdierne
+    require_once "$lib/admin.php";
+    $sendt = json_decode($raw, true);
+    admin_log_skriv($kode === 0 ? 'indstillinger_gemt' : 'indstillinger_afvist', ['felter' => is_array($sendt) ? array_map('strval', array_keys($sendt)) : []]);
+}
 in_out(is_array($j) ? $j : ['ok' => false, 'fejl' => 'Uventet svar fra opsætningsprogrammet.'], $kode === 0 ? 200 : 400);

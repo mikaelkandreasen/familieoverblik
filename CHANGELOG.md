@@ -16,6 +16,21 @@ dine data og indstillinger. Se afsnittet «Versioner og opdatering» i `LOKAL-GU
 > Udgaverne **1.0.0 til 1.8.0** blev ikke udgivet enkeltvis. De er samlet bagud ud fra rækkefølgen, funktionerne
 > blev bygget i (november 2026). Fra 2.0.0 skrives hver udgave her, når den laves.
 
+## [3.21.0] – 2026-12-16
+
+**Opdatering fra 3.20.x:** push, vent på grøn kørsel i Actions, tryk Redeploy, og genindlæs siden to gange. Der kommer tre nye PHP-filer (`log.php`, `helbred.php`, `ugeplan-lib/admin.php`) og et logo (`logo/`). Der skal ikke ændres noget i dine indstillinger.
+
+### Nyt
+- **Opsætning følger SAEM-admin:** sidehoved med SAEM-logo, overskriften «Opsætning» og et link tilbage til Overblik. Sidefod med versionsnummer og link til ændringsloggen. Siden er `noindex`, og fanens titel er «<side> · Familieoverblik admin». Hjørner er nu 2 px som i SAEM-guiden, og knapper er mindst 40 px høje på touchskærme.
+- **Helbred** (Opsætning → System): version, belastning, disk (advarsel over 85 %, fejl over 95 %), om datamappen kan skrives til, kalenderstatus, seneste Aula-opdatering og seneste hentede sikkerhedskopi. Hver række har en statustekst (I orden, Advarsel, Fejl) og, hvis noget er galt, næste skridt. Siden opdaterer sig selv hvert 30. sekund og har en knap «Opdater nu».
+- **Log over ændringer** (Opsætning → System): tid, hvem, handling og IP for gemte indstillinger og hentede eller gendannede sikkerhedskopier. Nyeste står øverst med «Vis flere» og et filter for fejl. Loggen gemmer kun, hvilke felter der blev rettet, aldrig indholdet, og ingen navne eller adresser. Linjer ældre end 365 dage ryddes automatisk.
+
+### Rettet
+- Mørk tilstand: kortet «I dag» var hvidt med lys tekst efter kl. 18 (3.20.5).
+
+### Ikke med endnu
+- Login-historik, «log alle enheder ud» og bekræftelsesdialoger i stedet for «tryk igen» (kommer i en senere udgave).
+
 ## [3.20.5] – 2026-12-16
 
 **Opdatering fra 3.20.x:** push, vent på grøn kørsel i Actions, tryk Redeploy, og genindlæs siden to gange.

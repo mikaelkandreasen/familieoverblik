@@ -22,7 +22,7 @@ for (const n of ["SAEM", "SAEM mørk"]) {
 }
 // stilarket
 t("saem.css har de fire skrifter fra SAEM (Normal i tre udgaver og Hand), og filerne findes", ["saem-normal-regular", "saem-normal-italic", "saem-normal-bold", "saem-hand"].every(f => css.includes(`fonter/${f}.woff`) && fs.existsSync(ROD + `fonter/${f}.woff`)) && fs.existsSync(ROD + "fonter/OFL.txt"));
-t("alt i saem.css (undtagen skrifterne) gælder kun under html.saem, så Standard ikke ændres", css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@font-face\{[^}]*\}/g, "").split("}").map(r => r.split("{")[0].trim()).filter(Boolean).every(s => s.split(",").every(x => x.trim().startsWith("html.saem"))));
+t("alt i saem.css (undtagen skrifterne) gælder kun under html.saem, så Standard ikke ændres", css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@media[^{]*\{/g, "").replace(/@font-face\{[^}]*\}/g, "").split("}").map(r => r.split("{")[0].trim()).filter(Boolean).every(s => s.split(",").every(x => x.trim().startsWith("html.saem"))));
 t("brandguiden følges: Hand kun til «I dag»-titlen, overskrifter i SAEM Normal, ingen eval", /\.today h2\{font-family:var\(--saem-hand\)/.test(css) && /\.card-head h2/.test(css) && !/eval|expression\(/.test(css));
 t("serverens regler tillader skrifter fra egen server (font-src 'self') og kender .woff", /font-src 'self'/.test(les("htaccess.txt")) && /AddType font\/woff \.woff/.test(les("htaccess.txt")));
 for (const f of ["index", "overblik", "backlog", "billeder", "gaest-wifi", "vaelger"]) {

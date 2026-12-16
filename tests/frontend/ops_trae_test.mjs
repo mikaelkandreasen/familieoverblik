@@ -46,8 +46,8 @@ const fd = new El("form"), fam = new El("div"); fam.hidden = true; const elp = d
 const vejrSek = new El("div"); const kopi = new El("div"); const nyt = new El("p");
 const boern = [h2("Fødselsdage"), fd, h2("Familie og forbindelser"), fam, h2("Vejr"), vejrSek, elp, h2("Sikkerhedskopi"), kopi, h2('Nyt "farligt" <navn>'), nyt];
 const S = bygSide(boern); S.api.opsByg();
-const ind = S.rod.children[0].children[1];
-t("opsætningen får en ramme med træet og indholdet, og alle de gamle elementer er flyttet over i indholdet (de beholder deres id'er og knapper)", S.rod.children.length === 1 && S.rod.children[0]._cls.has("ops-ramme") && ind._cls.has("ops-indhold") && ind.children.length === boern.length && boern.every(e => e.parent === ind));
+const ramme = S.rod.children.find(c => c._cls.has("ops-ramme")); const ind = ramme.children[1];
+t("opsætningen får en ramme med træet og indholdet, og alle de gamle elementer er flyttet over i indholdet (de beholder deres id'er og knapper)", S.rod.children.filter(c => c._cls.has("ops-ramme")).length === 1 && S.rod.children.some(c => c._cls.has("ops-hoved")) && S.rod.children.some(c => c._cls.has("ops-fod")) && ind._cls.has("ops-indhold") && ind.children.length === boern.length && boern.every(e => e.parent === ind));
 t("kun én side vises: den første, der kan bruges (Fødselsdage, for Familie og forbindelser er skjult)", S.api.valgt === "Fødselsdage" && !boern[0]._cls.has("ops-skjult") && !fd._cls.has("ops-skjult") && boern[2]._cls.has("ops-skjult") && boern[4]._cls.has("ops-skjult") && kopi._cls.has("ops-skjult") && elp._cls.has("ops-skjult"));
 t("træet viser kun sider, der kan bruges (ikke den skjulte «Elpris» eller «Familie og forbindelser»), og den valgte er markeret", /data-ops="Fødselsdage" aria-current="page"/.test(S.els.opsListe.innerHTML) && !/Elpris/.test(S.els.opsListe.innerHTML) && !/data-ops="Familie og forbindelser"/.test(S.els.opsListe.innerHTML) && /data-ops="Vejr"/.test(S.els.opsListe.innerHTML) && (S.els.opsListe.innerHTML.match(/aria-current/g) || []).length === 1);
 t("grupperne har overskrifter, og telefonens valgmenu har de samme sider, med den valgte markeret", /ops-gr-t">Familie</.test(S.els.opsListe.innerHTML) && /ops-gr-t">Kort på oversigten</.test(S.els.opsListe.innerHTML) && /<optgroup label="Familie">/.test(S.els.opsVaelger.innerHTML) && /<option value="Fødselsdage" selected>/.test(S.els.opsVaelger.innerHTML));
@@ -68,7 +68,7 @@ elp.hidden = false; S.api.opsTegn(); klik("Elpris");
 t("en indpakning med egen overskrift (Elpris) vises og skjules som en hel side", S.api.valgt === "Elpris" && !elp._cls.has("ops-skjult") && boern[4]._cls.has("ops-skjult"));
 elp.hidden = true; S.api.opsTegn();
 t("bliver den valgte side utilgængelig, vælges den første, der kan bruges (ingen tom skærm)", S.api.valgt !== "Elpris" && S.api.valgt !== null && boern.filter(e => !e._cls.has("ops-skjult")).length >= 2);
-S.api.opsByg(); t("opsByg to gange gør ingenting (ingen dobbelt ramme)", S.rod.children.length === 1);
+S.api.opsByg(); t("opsByg to gange gør ingenting (ingen dobbelt ramme, hoved eller fod)", S.rod.children.length === 3);
 // gemt side huskes
 const S2 = bygSide([h2("Fødselsdage"), new El("form"), h2("Vejr"), new El("div")]); S2.lager["familieoverblik-ops-side"] = "Vejr"; S2.api.opsByg();
 t("den gemte side vises ved næste åbning", S2.api.valgt === "Vejr");

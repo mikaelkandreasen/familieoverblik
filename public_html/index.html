@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex, nofollow">
 <title>Ugeplan</title>
 <script>
 /* SAEM-udseendet: lys eller mørk efter enhedens valg (Opsætning → Denne enhed → Udseende) eller enhedens egen indstilling. Samme blok i alle sider. */
@@ -699,6 +700,19 @@ textarea.st-in{font-size:14px;resize:vertical}
         <p class="f-note" id="temaInfo"></p>
       </form>
     </div>
+
+    <h2 class="f-over">Helbred</h2>
+    <p class="f-note">Om alt virker lige nu: version, disk, kalendere, Aula og sikkerhedskopi. Siden opdaterer sig selv hvert 30. sekund, mens den er åben. Står der Advarsel eller Fejl, står næste skridt i rækken.</p>
+    <div class="hb-hoved"><span class="hb-samlet" id="hbSamlet" role="status" aria-live="polite">Henter …</span><span class="f-note" id="hbTid"></span><button type="button" class="k-test" id="hbNu">Opdater nu</button></div>
+    <div id="hbListe" class="hb-liste"></div>
+    <p class="fejl" id="hbFejl" role="alert"></p>
+
+    <h2 class="f-over">Log over ændringer</h2>
+    <p class="f-note">Hvem der har rettet hvad i opsætningen, og hvornår. Loggen gemmer kun, hvilke felter der blev rettet, aldrig indholdet, og ingen navne eller adresser. Linjer ældre end 365 dage ryddes automatisk. Nyeste står øverst.</p>
+    <label class="check"><input type="checkbox" id="lgFejl"> Vis kun fejl og afviste handlinger</label>
+    <div id="lgListe" class="lg-liste" aria-live="polite"></div>
+    <div class="aff-knapper"><button type="button" class="k-test" id="lgMere" hidden>Vis flere</button></div>
+    <p class="fejl" id="lgFejlTekst" role="alert"></p>
 
     <h2 class="f-over">Om</h2>
     <p class="f-note" id="verTekst">Familieoverblik</p>
@@ -3741,13 +3755,14 @@ temaLaes();
 
 // Versionen i «Om» (info.php, fordi .htaccess spærrer version.json)
 fetch("info.php?del=version", { headers: HEAD, cache: "no-store", credentials: "same-origin" }).then(r => r.ok ? r.json() : null).then(v => {
-  if (v && v.version) $("verTekst").textContent = `Familieoverblik v${v.version}${v.dato ? " (" + v.dato + ")" : ""}`;
+  if (v && v.version){ $("verTekst").textContent = `Familieoverblik v${v.version}${v.dato ? " (" + v.dato + ")" : ""}`; const fv = $("opsFodVer"); if (fv) fv.textContent = `Familieoverblik v${v.version}`; }
 }).catch(() => {});
 
 /* ── Haendelser ──────────────────────────────────────────────────── */
 function visFane(f){
   if (!FANER[f]) return;
   fane = f; remAaben = "";
+  if (typeof titelSaet === "function") titelSaet();
   window.scrollTo(0, 0);
   render();
 }
@@ -4130,6 +4145,82 @@ $("vlGem").addEventListener("click", async () => {
   $("vlInfo").textContent = payload.lister.length ? `Gemt (${payload.lister.length} ${payload.lister.length === 1 ? "liste" : "lister"}).` : "Gemt. Der er ingen egne lister.";
 });
 
+// ── Helbred og Log (saem-admin) ──────────────────────────────────────
+const HB_TEKST = { ok: "I orden", warn: "Advarsel", bad: "Fejl" };
+const HB_RAAD = {
+  "Disk": "Frigør plads, eller flyt billeder og gamle sikkerhedskopier væk fra serveren.",
+  "Datamappen kan skrives til": "Giv webserveren skriveret til mappen ugeplan-data.",
+  "Kalendere": "Åbn Opsætning → Kalendere, og tjek adresserne til de kalendere, der fejler.",
+  "Aula": "Kør Aula-hentningen igen på din PC, og tjek at loginet stadig virker.",
+  "Seneste hentede kopi": "Tryk Hent sikkerhedskopi under Sikkerhedskopi, og gem filen uden for serveren.",
+  "Fejl og afviste handlinger seneste døgn": "Åbn Log over ændringer, og slå «kun fejl» til.",
+};
+const LG_TEKST = {
+  indstillinger_gemt: "Indstillinger gemt", indstillinger_afvist: "Indstillinger afvist",
+  sikkerhedskopi_hentet: "Sikkerhedskopi hentet", sikkerhedskopi_fejl: "Sikkerhedskopi kunne ikke laves",
+  sikkerhedskopi_gendannet: "Sikkerhedskopi gendannet", sikkerhedskopi_gendan_fejl: "Gendannelse mislykkedes",
+};
+const lgTekst = h => LG_TEKST[h] || String(h).replace(/_/g, " ").replace(/^./, c => c.toUpperCase());
+const lgErFejl = h => /fejl|afvist|mislykket/.test(String(h));
+function lgDetalje(d){
+  if (!d || typeof d !== "object") return "";
+  const dele = [];
+  if (Array.isArray(d.felter) && d.felter.length) dele.push("felter: " + d.felter.join(", "));
+  if (d.krypteret === true) dele.push("krypteret");
+  return dele.join(" · ");
+}
+function hbTegn(j){
+  const grupper = []; for (const p of j.punkter || []){ let g = grupper.find(x => x.navn === p.gruppe); if (!g) grupper.push(g = { navn: p.gruppe, rk: [] }); g.rk.push(p); }
+  $("hbListe").innerHTML = grupper.map(g => `<h3>${esc(g.navn)}</h3>` + g.rk.map(p => {
+    const st = HB_TEKST[p.status] ? p.status : "ok", raad = st !== "ok" && HB_RAAD[p.navn] ? `<div class="hb-n">${esc(HB_RAAD[p.navn])}</div>` : "";
+    return `<div class="hb-rk"><span>${esc(p.navn)}</span><span class="hb-v">${esc(p.vaerdi)}</span><span class="badge ${st}">${HB_TEKST[st]}</span>${raad}</div>`;
+  }).join("")).join("");
+  const sam = HB_TEKST[j.samlet] ? j.samlet : "ok";
+  $("hbSamlet").className = "badge " + sam; $("hbSamlet").textContent = sam === "ok" ? "Alt virker" : sam === "warn" ? "Advarsel: se rækkerne" : "Fejl: se rækkerne";
+  $("hbTid").textContent = "Opdateret kl. " + new Date(j.opdateret || Date.now()).toLocaleTimeString("da-DK", { hour: "2-digit", minute: "2-digit" });
+}
+async function hbHent(){
+  try {
+    const r = await fetch("helbred.php", { headers: HEAD, cache: "no-store", credentials: "same-origin" });
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j || !j.punkter) throw new Error(j && j.fejl ? j.fejl : "Helbredet kunne ikke hentes. Genindlæs siden, og prøv igen.");
+    $("hbFejl").textContent = ""; hbTegn(j);
+  } catch (e){ $("hbFejl").textContent = e.message; }
+}
+let lgSidste = 0;
+async function lgHent(forfra){
+  try {
+    if (forfra){ lgSidste = 0; $("lgListe").innerHTML = ""; }
+    const q = new URLSearchParams({ graense: "50" }); if (lgSidste) q.set("foer", String(lgSidste)); if ($("lgFejl").checked) q.set("fejl", "1");
+    const r = await fetch("log.php?" + q, { headers: HEAD, cache: "no-store", credentials: "same-origin" });
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j || !Array.isArray(j.linjer)) throw new Error(j && j.fejl ? j.fejl : "Loggen kunne ikke hentes. Genindlæs siden, og prøv igen.");
+    $("lgFejlTekst").textContent = "";
+    if (forfra && !j.linjer.length) $("lgListe").innerHTML = `<p class="f-note">Der er ingen linjer endnu. Loggen fyldes, når du gemmer indstillinger eller henter en sikkerhedskopi.</p>`;
+    $("lgListe").insertAdjacentHTML("beforeend", j.linjer.map(l => {
+      const t = new Date(l.ts), d = lgDetalje(l.detalje);
+      return `<div class="lg-rk${lgErFejl(l.handling) ? " fejl" : ""}"><time datetime="${esc(l.ts)}" title="${esc(l.ts)}">${esc(t.toLocaleString("da-DK", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }))}</time><span><span class="lg-h">${esc(lgTekst(l.handling))}</span> <span class="lg-ip">${esc(l.aktoer)}${l.ip ? " · " + esc(l.ip) : ""}</span></span>${d ? `<span class="lg-d">${esc(d)}</span>` : ""}</div>`;
+    }).join(""));
+    if (j.linjer.length) lgSidste = j.linjer[j.linjer.length - 1].id;
+    $("lgMere").hidden = !j.flere;
+  } catch (e){ $("lgFejlTekst").textContent = e.message; }
+}
+function hbLogStart(){
+  $("hbNu").addEventListener("click", hbHent);
+  $("lgMere").addEventListener("click", () => lgHent(false));
+  $("lgFejl").addEventListener("change", () => lgHent(true));
+}
+hbLogStart();
+setInterval(() => { try { if (fane === "ops" && opsValgt === "Helbred" && !document.hidden) hbHent(); } catch {} }, 30000);
+let opsSidst = null;
+function titelSaet(){ try { document.title = fane === "ops" ? (opsValgt ? opsValgt + " · " : "") + "Familieoverblik admin" : "Ugeplan"; } catch { document.title = "Ugeplan"; } }
+function opsSideSkiftet(){
+  if (opsValgt === opsSidst) return;
+  opsSidst = opsValgt; titelSaet();
+  if (opsValgt === "Helbred") hbHent();
+  if (opsValgt === "Log over ændringer") lgHent(true);
+}
+
 /* ── Opsætning som træ ─────────────────────────────────────────────────
    Opsætningen har én side pr. hovedoverskrift. Til venstre står et træ (på en telefon en valgmenu), og kun den valgte side vises.
    Siderne findes ved at læse overskrifterne i #fOps, så en ny sektion kommer automatisk med (under «Andet», til den får en gruppe herunder).
@@ -4139,7 +4230,7 @@ const OPS_GRUPPER = [
   ["Kort på oversigten", ["Kalendere", "Vejr", "Elpris", "Tømning", "Dagens joke", "Tegneserie", "Indkøbsseddel", "Pauseskærm"]],
   ["Tjenester", ["Bil (Hyundai Ioniq 6)", "Strava"]],
   ["Sider", ["Tilfældig vælger"]],
-  ["System", ["Denne enhed", "Login og sikkerhed", "Sikkerhedskopi", "Om"]],
+  ["System", ["Helbred", "Log over ændringer", "Denne enhed", "Login og sikkerhed", "Sikkerhedskopi", "Om"]],
 ];
 const OPS_NOEGLE = "familieoverblik-ops-side";
 
@@ -4173,6 +4264,8 @@ function opsVaelg(oensket, gemt, tilgaengelige){
 }
 
 let opsSider = [], opsBoern = [], opsValgt = null;
+
+
 const opsTilgaengelig = side => side.egen ? !opsBoern[side.indeks[0]].hidden : side.indeks.slice(1).some(i => !opsBoern[i].hidden);
 
 function opsTegn(){
@@ -4185,6 +4278,7 @@ function opsTegn(){
   const grupper = opsTrae(tilg);
   $("opsListe").innerHTML = grupper.map(g => `<div class="ops-gr"><div class="ops-gr-t">${esc(g.titel)}</div>${g.sider.map(t => `<button type="button" data-ops="${esc(t)}"${t === opsValgt ? ' aria-current="page"' : ""}>${esc(t)}</button>`).join("")}</div>`).join("");
   $("opsVaelger").innerHTML = grupper.map(g => `<optgroup label="${esc(g.titel)}">${g.sider.map(t => `<option value="${esc(t)}"${t === opsValgt ? " selected" : ""}>${esc(t)}</option>`).join("")}</optgroup>`).join("");
+  if (typeof opsSideSkiftet === "function") opsSideSkiftet();
 }
 function opsGaaTil(titel){
   opsValgt = titel;
@@ -4206,6 +4300,13 @@ function opsByg(){
   ramme.className = "ops-ramme"; indhold.className = "ops-indhold"; trae.className = "ops-trae"; trae.setAttribute("aria-label", "Vælg en side i opsætningen");
   trae.innerHTML = `<select id="opsVaelger" class="ops-vaelg" aria-label="Vælg en side i opsætningen"></select><div id="opsListe" class="ops-liste"></div>`;
   rod.insertBefore(ramme, rod.firstChild);
+  const hoved = document.createElement("div"); hoved.className = "ops-hoved";
+  hoved.innerHTML = `<img src="logo/SAEM_logo_reverse.svg" alt="SAEM" width="120" height="28"><h1>Opsætning</h1><a href="overblik.html">‹ Overblik</a>`;
+  rod.insertBefore(hoved, rod.firstChild);
+  const fod = document.createElement("footer"); fod.className = "ops-fod";
+  fod.innerHTML = `<span id="opsFodVer">Familieoverblik</span><span>·</span><span>SAEM</span><span>·</span><button type="button" id="opsFodLog">Ændringslog</button>`;
+  rod.appendChild(fod);
+  fod.addEventListener("click", e => { if (e.target && e.target.id === "opsFodLog") opsGaaTil("Om"); });
   ramme.appendChild(trae); ramme.appendChild(indhold);
   for (const k of boern) indhold.appendChild(k);
   trae.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-ops]"); if (b) opsGaaTil(b.dataset.ops); });
@@ -4215,6 +4316,7 @@ function opsByg(){
   if (typeof MutationObserver !== "undefined") new MutationObserver(() => opsTegn()).observe(rod, { attributes: true, attributeFilter: ["hidden"], subtree: true });
 }
 opsByg();
+
 
 /* ── Opstart ─────────────────────────────────────────────────────── */
 if (!API_KEY || String(API_KEY).includes("UDFYLD")){

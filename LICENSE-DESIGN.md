@@ -6,6 +6,7 @@
 
 ## 1. Hvad der er designet (omfattede filer og udformning)
 - `public_html/saem.css` (stylesheet: farve- og typografikomposition, layout, komponenter, lys og mørk tilstand)
+- `public_html/logo/SAEM_logo_reverse.svg` (SAEMs logo, bruges i sidehovedet på Opsætning)
 - Farvesættene «SAEM» og «SAEM mørk» i `public_html/tema-forvalg.js` og de tilsvarende lister i `public_html/index.html`
 - Appens samlede visuelle udformning, dvs. udvælgelse og sammensætning af farver, typografi, afstande, linjer og komponenter til ét udtryk, hvis det gengives helt eller delvist i andre værker
 - Navnet og kendetegnet «SAEM»

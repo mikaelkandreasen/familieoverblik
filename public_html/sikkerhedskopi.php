@@ -27,6 +27,8 @@ function sk_fail(int $code, string $msg): never
 if ($lib === null || !is_file("$lib/gate.php")) sk_fail(500, 'ugeplan-lib/feeds.php eller gate.php mangler');
 require_once "$lib/feeds.php";
 require_once "$lib/gate.php";
+if (is_file("$lib/admin.php")) require_once "$lib/admin.php";
+function sk_log(string $h, array $d = []): void { if (function_exists('admin_log_skriv')) admin_log_skriv($h, $d); }
 $key = (string)($_SERVER['HTTP_X_UGEPLAN_KEY'] ?? '');
 $ok  = ($key !== '' && WRITE_TOKEN !== 'UDFYLD' && hash_equals(WRITE_TOKEN, $key))
     || ($key !== '' && READ_TOKEN  !== 'UDFYLD' && hash_equals(READ_TOKEN,  $key));
@@ -53,8 +55,10 @@ function sk_send(?string $kode, string $filnavn, string $type): never
     if ($foerste === '') {
         $fejl = trim((string)stream_get_contents($pipes[2])); fclose($pipes[1]); fclose($pipes[2]); proc_close($p);
         $j = json_decode($fejl, true);
+        sk_log('sikkerhedskopi_fejl', ['krypteret' => $kode !== null && $kode !== '']);
         sk_fail(400, is_array($j) && isset($j['fejl']) ? (string)$j['fejl'] : 'Sikkerhedskopien kunne ikke laves.');
     }
+    sk_log('sikkerhedskopi_hentet', ['krypteret' => $kode !== null && $kode !== '']);
     header('Content-Type: ' . $type);
     header('Content-Disposition: attachment; filename="' . $filnavn . '"');
     header('Cache-Control: no-store');
@@ -75,6 +79,7 @@ if (!is_resource($p)) sk_fail(500, 'Kunne ikke starte gendannelsen.');
 $ud = (string)stream_get_contents($pipes[1]); fclose($pipes[1]); fclose($pipes[2]);
 $kode = proc_close($p);
 $j = json_decode($ud, true);
+sk_log($kode === 0 ? 'sikkerhedskopi_gendannet' : 'sikkerhedskopi_gendan_fejl');
 header('Content-Type: application/json; charset=utf-8');
 http_response_code($kode === 0 ? 200 : 400);
 echo json_encode(is_array($j) ? $j : ['ok' => false, 'fejl' => 'Uventet svar fra gendannelsen.'], JSON_UNESCAPED_UNICODE);

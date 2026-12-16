@@ -16,9 +16,10 @@ html.saem{
   --saem-guld:#c9a66b;          /* kun på navy */
   --saem-guld-moerk:#8a6a2f;    /* på lys baggrund */
   --saem-fokus:#8a6a2f;
-  --radius:3px;
+  --saem-ok:#2f6b4f; --saem-advarsel:#8a6a2f; --saem-fejl:#9b2c2c;   /* status: grøn, guld, rød (lys) */
+  --radius:2px;
 }
-html.saem.saem-moerk{--saem-fokus:#c9a66b}
+html.saem.saem-moerk{--saem-fokus:#c9a66b;--saem-ok:#8cc9a8;--saem-advarsel:#c9a66b;--saem-fejl:#f2a877}
 
 /* Brødtekst: systemskriften, som på SAEMs hjemmeside. Overskrifter: SAEM Normal. */
 html.saem body{font-family:var(--saem-sans)}
@@ -63,6 +64,28 @@ html.saem ::placeholder{color:var(--ink-faint);opacity:1}
 
 /* Mørk tilstand: primærknappen er guld med navy tekst (brandguiden). */
 html.saem.saem-moerk .now,html.saem.saem-moerk .fod-fast,html.saem.saem-moerk .fo-sider-knap{background:var(--saem-guld);color:#0b1f3a;border-color:var(--saem-guld)}
+
+/* Opsætning som admin (saem-admin): sidehoved, helbred, log, sidefod. Status er altid tekst + farve, aldrig kun farve. */
+html.saem .ops-hoved{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--panel);color:var(--panel-ink);padding:12px 16px;border-bottom:3px solid var(--saem-guld);margin:0 0 16px}
+html.saem .ops-hoved img{height:28px;width:auto;display:block}
+html.saem .ops-hoved h1{font-family:var(--saem-serif);font-weight:400;font-size:26px;line-height:1.1;margin:0;flex:1;color:var(--panel-ink)}
+html.saem .ops-hoved a{color:var(--panel-ink);min-height:40px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
+html.saem .ops-fod{margin:28px 0 8px;padding:12px 2px 0;border-top:1px solid var(--rule-soft);font-size:13px;color:var(--ink-soft);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+html.saem .ops-fod button{background:none;border:0;padding:0;min-height:40px;color:var(--accent);text-decoration:underline;text-underline-offset:3px;font:inherit;cursor:pointer}
+html.saem .hb-hoved{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 10px}
+html.saem .hb-liste h3{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin:18px 0 4px;font-weight:600}
+html.saem .hb-rk{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,2fr) auto;gap:4px 14px;align-items:baseline;padding:10px 0;border-top:1px solid var(--rule-soft)}
+html.saem .hb-rk .hb-v{color:var(--ink)}
+html.saem .hb-rk .hb-n{grid-column:2 / 4;font-size:13px;color:var(--ink-soft)}
+@media (max-width:560px){html.saem .hb-rk{grid-template-columns:1fr auto}html.saem .hb-rk .hb-v{grid-column:1 / 3}html.saem .hb-rk .hb-n{grid-column:1 / 3}}
+html.saem .badge{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.04em;padding:2px 8px;border:1px solid currentColor;border-radius:var(--radius);white-space:nowrap}
+html.saem .badge.ok{color:var(--saem-ok)}html.saem .badge.warn{color:var(--saem-advarsel)}html.saem .badge.bad{color:var(--saem-fejl)}
+html.saem .lg-rk{display:grid;grid-template-columns:150px minmax(0,1fr);gap:2px 14px;padding:10px 0;border-top:1px solid var(--rule-soft);font-size:14px}
+html.saem .lg-rk time,html.saem .lg-rk .lg-ip{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--ink-soft)}
+html.saem .lg-rk .lg-d{grid-column:2;font-size:13px;color:var(--ink-soft)}
+html.saem .lg-rk.fejl .lg-h{color:var(--saem-fejl);font-weight:600}
+@media (max-width:560px){html.saem .lg-rk{grid-template-columns:1fr}html.saem .lg-rk .lg-d{grid-column:1}}
+@media (pointer:coarse){html.saem #fOps button,html.saem #fOps select,html.saem #fOps input:not([type=checkbox]):not([type=radio]){min-height:40px}}
 
 /* ── SAEM-farver (genereret af vaerktoej/saem_farver.mjs ud fra tema-forvalg.js: ret ikke i hånden) ── */
 html.saem{--paper:#f7f6f2 !important;--card:#ffffff !important;--card-weekend:#edebe3 !important;--ink:#0b1f3a !important;--ink-soft:#33445e !important;--ink-faint:#5a6b85 !important;--rule:#0b1f3a !important;--rule-soft:#cfcbbd !important;--panel:#0b1f3a !important;--panel-ink:#f7f6f2 !important;--panel-soft:#c5d0e0 !important;--panel-rule:#243a5c !important;--tint-blue:#e6edf6 !important;--tint-pink:#f5ebe7 !important;--tint-yellow:#f4ecd6 !important;--accent:#7d5f26 !important;--p-1:#4a5c75 !important;--p-2:#6d3f6d !important;--p-3:#173e6e !important;--p-4:#1a5929 !important;--p-5:#8a5a1c !important;--p-6:#8a2b4a !important;--p-7:#0f6b6b !important;--p-8:#7a5c00 !important;--p-9:#4b3f8f !important;--p-10:#a33b20 !important;--p-11:#3d6b00 !important;--p-12:#6b4a2e !important;--pk-1:#4a5c75 !important;--pp-1:#808d9e !important;--pk-2:#6d3f6d !important;--pp-2:#a082a0 !important;--pk-3:#173e6e !important;--pp-3:#748ba8 !important;--pk-4:#1a5929 !important;--pp-4:#6a9374 !important;--pk-5:#8a5a1c !important;--pp-5:#a78355 !important;--pk-6:#8a2b4a !important;--pp-6:#b37589 !important;--pk-7:#0f6b6b !important;--pp-7:#579797 !important;--pk-8:#7a5c00 !important;--pp-8:#9b8540 !important;--pk-9:#4b3f8f !important;--pp-9:#8a82b6 !important;--pk-10:#a33b20 !important;--pp-10:#bf7663 !important;--pk-11:#3d6b00 !important;--pp-11:#6e9040 !important;--pk-12:#6b4a2e !important;--pp-12:#9f8977 !important}
