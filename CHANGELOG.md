@@ -16,6 +16,17 @@ dine data og indstillinger. Se afsnittet «Versioner og opdatering» i `LOKAL-GU
 > Udgaverne **1.0.0 til 1.8.0** blev ikke udgivet enkeltvis. De er samlet bagud ud fra rækkefølgen, funktionerne
 > blev bygget i (november 2026). Fra 2.0.0 skrives hver udgave her, når den laves.
 
+## [3.22.0] – 2026-12-17
+
+**Opdatering fra 3.21.x:** push, vent på grøn kørsel i Actions, tryk Redeploy, og genindlæs siden to gange.
+
+### Nyt
+- **SAEM grøn** (valgfri palette fra SAEM-designet, RAL 6020 og 6018) i lys og mørk. Vælges pr. enhed under Opsætning → Denne enhed → **Farve på denne enhed**, og med en vælger «Farve: navy / grøn» på forsiden. Navy er stadig standard. Valget gemmes i browseren (`familieoverblik-palette`) og gælder alle siderne.
+- Grøn lys: lysegrøn sten som baggrund, RAL 6020 som dyb farve i sidehoved og «I dag», RAL 6018 som flade på knapper med mørk tekst (aldrig som tekst). Grøn mørk: RAL 6020 som baggrund og guld som accent.
+
+### Bevidst afvigelse
+- I grøn mørk er accenttekst på kortene lidt lysere guld (`#d6b87f` i stedet for `#c9a66b`), fordi `#c9a66b` kun giver 3,7 : 1 på det grønne kort. Det nye guld giver 4,5 : 1.
+
 ## [3.21.1] – 2026-12-17
 
 **Opdatering fra 3.21.0:** push, vent på grøn kørsel i Actions, tryk Redeploy, og genindlæs siden to gange.

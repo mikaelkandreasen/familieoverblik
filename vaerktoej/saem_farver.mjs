@@ -19,7 +19,7 @@ function blok(vars){
   return Object.entries(ud).map(([k, v]) => `${k}:${v} !important`).join(";");
 }
 const A = "/* ── SAEM-farver (genereret af vaerktoej/saem_farver.mjs ud fra tema-forvalg.js: ret ikke i hånden) ── */", B = "/* ── Slut: SAEM-farver ── */";
-const ny = `${A}\nhtml.saem{${blok(TEMA_PRESETS["SAEM"])}}\nhtml.saem.saem-moerk{${blok(TEMA_PRESETS["SAEM mørk"])}}\n${B}`;
+const ny = `${A}\nhtml.saem{${blok(TEMA_PRESETS["SAEM"])}}\nhtml.saem.saem-moerk{${blok(TEMA_PRESETS["SAEM mørk"])}}\nhtml.saem.saem-groen{${blok(TEMA_PRESETS["SAEM grøn"])}}\nhtml.saem.saem-groen.saem-moerk{${blok(TEMA_PRESETS["SAEM grøn mørk"])}}\n${B}`;
 const p = rod + "public_html/saem.css"; let s = fs.readFileSync(p, "utf8");
 if (s.includes(A)) s = s.slice(0, s.indexOf(A)) + ny + s.slice(s.indexOf(B) + B.length);
 else s = s.replace(/\/\* Sider uden egne temafarver[\s\S]*$/, ny + "\n");

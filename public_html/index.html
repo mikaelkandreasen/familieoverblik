@@ -8,7 +8,7 @@
 <title>Ugeplan</title>
 <script>
 /* SAEM-udseendet: lys eller mørk efter enhedens valg (Opsætning → Denne enhed → Udseende) eller enhedens egen indstilling. Samme blok i alle sider. */
-(function(){var e=document.documentElement,m=false;try{var v=localStorage.getItem("familieoverblik-tema-valg");m=v==="saemmoerk"||(v!=="saem"&&typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches)}catch(x){}e.className+=" saem"+(m?" saem-moerk":"")})();
+(function(){var e=document.documentElement,m=false,g=false;try{var v=localStorage.getItem("familieoverblik-tema-valg");m=v==="saemmoerk"||(v!=="saem"&&typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches);g=localStorage.getItem("familieoverblik-palette")==="groen"}catch(x){}e.className+=" saem"+(m?" saem-moerk":"")+(g?" saem-groen":"")})();
 </script>
 <style>
 :root{
@@ -660,6 +660,12 @@ textarea.st-in{font-size:14px;resize:vertical}
         <option value="saemmoerk">Mørk</option>
       </select>
       <p class="f-note" id="enhedUdseendeNote">SAEM-udseendet i lys eller mørk for netop denne enhed. Gælder alle siderne. «Følg enheden» skifter med enhedens egen indstilling.</p>
+      <label for="enhedPalette" class="f-lab">Farve på denne enhed</label>
+      <select class="st-in" id="enhedPalette" translate="no" aria-describedby="enhedPaletteNote">
+        <option value="">SAEM navy (standard)</option>
+        <option value="groen">SAEM grøn</option>
+      </select>
+      <p class="f-note" id="enhedPaletteNote">Den grønne palette (RAL 6020 og 6018) i lys og mørk. Navy er standard. Gælder alle siderne på denne enhed.</p>
       <label class="check"><input type="checkbox" id="enhedFuld"> Gå automatisk i fuld skærm på forsiden</label>
       <p class="f-note" id="enhedFuldNote"></p>
     </div>
@@ -3600,6 +3606,16 @@ const TEMA_PRESETS = {
     "--tint-blue": "#16304f", "--tint-pink": "#3a2c36", "--tint-yellow": "#3b3322", "--accent": "#c9a66b",
     "--p-1": "#a9b8c4", "--p-2": "#cf9fcf", "--p-3": "#86ade6", "--p-4": "#6fcf8a", "--p-5": "#e3a96f",
     "--p-6": "#e49ab5", "--p-7": "#6fd0d0", "--p-8": "#e2c25b", "--p-9": "#a99ce8", "--p-10": "#f0a58a", "--p-11": "#afcb6b", "--p-12": "#cba98a" },
+  "SAEM grøn": { ...TEMA_STD, "--paper": "#f4f7ee", "--card": "#ffffff", "--card-weekend": "#e6edda", "--ink": "#14230c", "--ink-soft": "#2f4222", "--ink-faint": "#5b6b4e",
+    "--rule": "#37422f", "--rule-soft": "#c9d4bb", "--panel": "#37422f", "--panel-ink": "#f7f6f2", "--panel-soft": "#d3dcc8", "--panel-rule": "#4d5b42",
+    "--tint-blue": "#e6edda", "--tint-pink": "#f5ebe7", "--tint-yellow": "#f4ecd6", "--accent": "#357020",
+    "--p-1": "#4a5c75", "--p-2": "#6d3f6d", "--p-3": "#173e6e", "--p-4": "#1a5929", "--p-5": "#8a5a1c",
+    "--p-6": "#8a2b4a", "--p-7": "#0f6b6b", "--p-8": "#7a5c00", "--p-9": "#4b3f8f", "--p-10": "#a33b20", "--p-11": "#3d6b00", "--p-12": "#6b4a2e" },
+  "SAEM grøn mørk": { ...TEMA_STD, "--paper": "#37422f", "--card": "#435039", "--card-weekend": "#3d4934", "--ink": "#f7f6f2", "--ink-soft": "#d3dcc8", "--ink-faint": "#b8c5ab",
+    "--rule": "#8c9c7c", "--rule-soft": "#4d5b42", "--panel": "#1f271b", "--panel-ink": "#f7f6f2", "--panel-soft": "#d3dcc8", "--panel-rule": "#4d5b42",
+    "--tint-blue": "#4c5a42", "--tint-pink": "#46301f", "--tint-yellow": "#4a4a2c", "--accent": "#d6b87f",
+    "--p-1": "#c4ced6", "--p-2": "#e2c4e2", "--p-3": "#b8cff0", "--p-4": "#96dcaa", "--p-5": "#edc6a0",
+    "--p-6": "#efc1d2", "--p-7": "#8ddada", "--p-8": "#e6cb72", "--p-9": "#cfc8f2", "--p-10": "#f5c1ae", "--p-11": "#c0d68a", "--p-12": "#dec9b5" },
 };
 const TEMA_PERSON = {};                                      // --p-N -> personens navn fra config.js
 for (const p of (cfg.PEOPLE || [])){ const m = /var\(--(p-\d)\)/.exec(p.color || ""); if (m) TEMA_PERSON["--" + m[1]] = p.name; }
@@ -4369,6 +4385,15 @@ function udseendeGem(lager, valg){
     if (!UDS_GYLDIGE.includes(valg)) return false;
     lager.setItem("familieoverblik-tema-valg", valg); return true;
   } catch { return false; }
+}
+const palFelt = $("enhedPalette");
+if (palFelt){
+  try { palFelt.value = localStorage.getItem("familieoverblik-palette") === "groen" ? "groen" : ""; } catch {}
+  palFelt.addEventListener("change", () => {
+    try { if (palFelt.value === "groen") localStorage.setItem("familieoverblik-palette", "groen"); else localStorage.removeItem("familieoverblik-palette"); }
+    catch { $("enhedPaletteNote").textContent = "Valget kunne ikke gemmes i browseren (en privat fane?)."; return; }
+    location.reload();
+  });
 }
 const udsFelt = $("enhedUdseende");
 if (udsFelt){

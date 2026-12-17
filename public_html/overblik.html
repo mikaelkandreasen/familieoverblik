@@ -13,7 +13,7 @@
 <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
 <script>
 /* SAEM-udseendet: lys eller mørk efter enhedens valg (Opsætning → Denne enhed → Udseende) eller enhedens egen indstilling. Samme blok i alle sider. */
-(function(){var e=document.documentElement,m=false;try{var v=localStorage.getItem("familieoverblik-tema-valg");m=v==="saemmoerk"||(v!=="saem"&&typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches)}catch(x){}e.className+=" saem"+(m?" saem-moerk":"")})();
+(function(){var e=document.documentElement,m=false,g=false;try{var v=localStorage.getItem("familieoverblik-tema-valg");m=v==="saemmoerk"||(v!=="saem"&&typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches);g=localStorage.getItem("familieoverblik-palette")==="groen"}catch(x){}e.className+=" saem"+(m?" saem-moerk":"")+(g?" saem-groen":"")})();
 </script>
 <style>
 :root{
@@ -1298,6 +1298,10 @@ body.aftenvaegt #tomKort button.line:active{background:rgba(255,255,255,.1)}
       <a role="menuitem" href="index.html#ops">Opsætning</a>
     </div>
   </div>
+  <select class="fod-knap" id="paletteValg" aria-label="Farvepalette på denne enhed" title="Vælg SAEM navy eller SAEM grøn på netop denne enhed.">
+    <option value="navy">Farve: navy</option>
+    <option value="groen">Farve: grøn</option>
+  </select>
   <select class="fod-knap" id="temaValg" aria-label="Udseende på denne enhed" title="Vælg lys eller mørk på netop denne enhed. «Følg enheden» skifter med enhedens egen indstilling.">
     <option value="auto">Udseende: følg enheden</option>
     <option value="saem">Udseende: lys</option>
@@ -4171,12 +4175,14 @@ const TEMA_VALG_NAVNE = { saem: "SAEM", saemmoerk: "SAEM mørk" };
 const temaValgNorm = v => (v === "saem" || v === "saemmoerk") ? v : "auto";                  // alt andet, også «constructor» og gamle temaer: følg enheden
 let temaValg = (() => { try { return temaValgNorm(localStorage.getItem(TEMA_VALG_KEY) || ""); } catch { return "auto"; } })();
 const erMoerkEnhed = () => typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches;
+const PALETTE_KEY = "familieoverblik-palette";                                 // «groen» = SAEM grøn (RAL 6020/6018); tom = SAEM navy
+let palette = (() => { try { return localStorage.getItem(PALETTE_KEY) === "groen" ? "groen" : "navy"; } catch { return "navy"; } })();
 const erMoerkt = valg => valg === "saemmoerk" || (valg !== "saem" && erMoerkEnhed());
 /** Sætter klasserne (samme regel som i sidehovedet) og browserbjælkens farve. */
 function designAnvend(valg){
   const cl = document.documentElement.classList, moerkt = erMoerkt(valg);
-  cl.add("saem"); cl.toggle("saem-moerk", moerkt);
-  try { const m = document.querySelector && document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", moerkt ? "#06142a" : "#0b1f3a"); } catch (e) { /* kun pynt */ }
+  cl.add("saem"); cl.toggle("saem-moerk", moerkt); cl.toggle("saem-groen", palette === "groen");
+  try { const m = document.querySelector && document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", palette === "groen" ? (moerkt ? "#1f271b" : "#37422f") : (moerkt ? "#06142a" : "#0b1f3a")); } catch (e) { /* kun pynt */ }
 }
 function temaValgAnvend(valg, gem = true){
   temaValg = temaValgNorm(valg);
@@ -4184,7 +4190,15 @@ function temaValgAnvend(valg, gem = true){
   if ($("temaValg")) $("temaValg").value = temaValg;
   if (gem){ try { if (temaValg === "auto") localStorage.removeItem(TEMA_VALG_KEY); else localStorage.setItem(TEMA_VALG_KEY, temaValg); } catch {} }
 }
+function paletteAnvend(p, gem = true){
+  palette = p === "groen" ? "groen" : "navy";
+  designAnvend(temaValg);
+  if ($("paletteValg")) $("paletteValg").value = palette;
+  if (gem){ try { if (palette === "navy") localStorage.removeItem(PALETTE_KEY); else localStorage.setItem(PALETTE_KEY, palette); } catch {} }
+}
 temaValgAnvend(temaValg, false);
+paletteAnvend(palette, false);
+if ($("paletteValg")) $("paletteValg").addEventListener("change", () => paletteAnvend($("paletteValg").value));
 if ($("temaValg")) $("temaValg").addEventListener("change", () => temaValgAnvend($("temaValg").value));
 if (typeof matchMedia === "function") matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (temaValg === "auto") temaValgAnvend("auto", false); });
 async function hentTema(){}                                                   // serverens farver (tema.php) bruges ikke: SAEM-farverne ligger i saem.css

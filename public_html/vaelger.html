@@ -7,7 +7,7 @@
 <title>Tilfældig vælger · Familieoverblik</title>
 <script>
 /* SAEM-udseendet: lys eller mørk efter enhedens valg (Opsætning → Denne enhed → Udseende) eller enhedens egen indstilling. Samme blok i alle sider. */
-(function(){var e=document.documentElement,m=false;try{var v=localStorage.getItem("familieoverblik-tema-valg");m=v==="saemmoerk"||(v!=="saem"&&typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches)}catch(x){}e.className+=" saem"+(m?" saem-moerk":"")})();
+(function(){var e=document.documentElement,m=false,g=false;try{var v=localStorage.getItem("familieoverblik-tema-valg");m=v==="saemmoerk"||(v!=="saem"&&typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches);g=localStorage.getItem("familieoverblik-palette")==="groen"}catch(x){}e.className+=" saem"+(m?" saem-moerk":"")+(g?" saem-groen":"")})();
 </script>
 <style>
 :root{--paper:#E9ECEE;--card:#FFFFFF;--ink:#14202C;--ink-soft:#5E6A75;--rule:#D6DBE0;--accent:#14202C;--radius:4px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}

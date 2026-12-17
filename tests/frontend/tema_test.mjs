@@ -57,7 +57,7 @@ async function ny({ serverVars = {}, getFejl = null, postFejl = null } = {}){
   const u = await ny({ serverVars: { "--paper": "#f4f6ff", "--accent": "#aa0000" } });
   t("sektionen vises, og felterne har de gemte farver (resten standard)", u.el("temaSek").hidden === false && u.el("th--paper").value === "#f4f6ff" && u.el("tc--accent").value === "#aa0000" && u.el("th--ink").value === "#14201c");
   t("de gemte farver bruges straks på siden og huskes i browseren", u.style.props["--paper"] === "#f4f6ff" && u.style.props["--accent"] === "#aa0000" && !("--ink" in u.style.props) && JSON.parse(u.lager["familieoverblik-tema"]).vars["--paper"] === "#f4f6ff");
-  t("felterne er bygget: 28 rækker og 6 forvalg", (u.el("temaFelter").innerHTML.match(/class="tema-raekke"/g) || []).length === 28 && (u.el("temaPresets").innerHTML.match(/data-tema-preset/g) || []).length === 6);
+  t("felterne er bygget: 28 rækker og 8 forvalg", (u.el("temaFelter").innerHTML.match(/class="tema-raekke"/g) || []).length === 28 && (u.el("temaPresets").innerHTML.match(/data-tema-preset/g) || []).length === 8);
   t("kontrolteksten siger, at alt er læsbart", /Alle farvepar klarer 4,5 : 1/.test(u.el("temaKontrast").textContent) && !u.el("temaKontrast")._cls.has("lav"), u.el("temaKontrast").textContent);
 }
 // ── redigering ──

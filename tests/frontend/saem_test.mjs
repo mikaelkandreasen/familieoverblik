@@ -67,4 +67,25 @@ t("forsiden: designAnvend sætter altid saem og skifter saem-moerk efter valget 
 t("brandguiden: ingen skygger, ingen gradienter og ingen eksterne skrifter i saem.css, sidemenu.js og siderne", ![css, kilde].some(x => /box-shadow|gradient\(/.test(x.replace(/\/\*[\s\S]*?\*\//g, ""))) && ["index", "overblik", "backlog", "billeder", "gaest-wifi", "vaelger"].every(f => !/fonts\.g(oogleapis|static)/.test(les(f + ".html"))) && !/fonts\.g/.test(les("htaccess.txt")));
 t("designlicensen er på plads: LICENSE-DESIGN.md, henvisning i LICENSE og README, og copyright i saem.css", fs.existsSync(ROD + "../LICENSE-DESIGN.md") && /LICENSE-DESIGN\.md/.test(fs.readFileSync(ROD + "../LICENSE", "utf8")) && /LICENSE-DESIGN\.md/.test(fs.readFileSync(ROD + "../README.md", "utf8")) && /LICENSE-DESIGN\.md/.test(css.slice(0, 600)));
 t("service workeren har saem.css i skallen, og cachen er hævet", les("sw.js").includes('"./saem.css"') && /shell-v([6-9]|\d\d)/.test(les("sw.js")));
+
+// ── grøn palette (valgfri): klassen saem-groen, valget gemmes i familieoverblik-palette ──
+function hovedPal(pal, valg = "", moerkEnhed = false){
+  const s = les("backlog.html"), start = s.indexOf("(function(){var e=document.documentElement"), blok = s.slice(start, s.indexOf("})();", start) + 5);
+  const doc = { documentElement: { className: "" } }, d = {}; if (valg) d["familieoverblik-tema-valg"] = valg; if (pal) d["familieoverblik-palette"] = pal;
+  new Function("localStorage", "document", "matchMedia", blok)(lager(d), doc, q => ({ matches: moerkEnhed })); return doc.documentElement.className.trim();
+}
+t("sidehovedet: «groen» giver saem-groen i lys og mørk, alt andet (tom, «navy», «constructor») giver navy",
+  hovedPal("groen") === "saem saem-groen" && hovedPal("groen", "saemmoerk") === "saem saem-moerk saem-groen" && hovedPal("groen", "", true) === "saem saem-moerk saem-groen"
+  && hovedPal("") === "saem" && hovedPal("navy") === "saem" && hovedPal("constructor") === "saem");
+{
+  const gen = css.slice(css.indexOf("/* ── SAEM-farver"), css.indexOf("/* ── Slut: SAEM-farver"));
+  const gl = gen.match(/html\.saem\.saem-groen\{([^}]*)\}/)[1], gm = gen.match(/html\.saem\.saem-groen\.saem-moerk\{([^}]*)\}/)[1];
+  const har = (blok, p) => Object.entries(p).every(([k, v]) => blok.includes(`${k}:${v} !important`));
+  t("saem.css har SAEM grøn i lys og mørk, ens med tema-forvalg.js, og grøn står efter navy (ellers vinder navy i mørk)", har(gl, pre["SAEM grøn"]) && har(gm, pre["SAEM grøn mørk"]) && gen.indexOf("saem-groen{") > gen.indexOf("saem-moerk{"));
+  t("SAEM grøn klarer 4,5 : 1 (tekst på papir og kort, accent på kort, dæmpet tekst) i lys og mørk", [pre["SAEM grøn"], pre["SAEM grøn mørk"]].every(p => kon(p["--ink"], p["--paper"]) >= 4.5 && kon(p["--ink"], p["--card"]) >= 4.5 && kon(p["--accent"], p["--card"]) >= 4.5 && kon(p["--ink-faint"], p["--paper"]) >= 4.5 && kon(p["--ink-faint"], p["--card"]) >= 4.5 && kon(p["--panel-ink"], p["--panel"]) >= 4.5));
+  t("RAL 6020 (#37422f) er den dybe farve, og grønt indeholder ingen navy-farver", /#37422f/.test(gl) && !/#(0b1f3a|122b4d|0e2645|081729|06142a)/i.test(gl + gm));
+  t("RAL 6018 (#57a639) bruges kun som flade med mørk tekst (#14230c, mindst 4,5 : 1), aldrig som tekstfarve", kon("#14230c", "#57a639") >= 4.5 && /\.fo-sider-knap\{background:#57a639;color:#14230c/.test(css) && !/[^-]color:#57a639/.test(css));
+}
+const palV = ["", "groen"], inS = les("index.html"), ovS = les("overblik.html");
+t("opsætningen og forsiden har valget Farve: navy eller grøn, og forsiden skifter klassen og browserbjælkens farve", /id="enhedPalette"/.test(inS) && /<option value="groen">SAEM grøn/.test(inS) && /id="paletteValg"/.test(ovS) && /cl\.toggle\("saem-groen", palette === "groen"\)/.test(ovS) && /#1f271b/.test(ovS));
 console.log(T.filter(Boolean).length + "/" + T.length); process.exit(T.every(Boolean) ? 0 : 1);

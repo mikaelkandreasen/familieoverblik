@@ -12,7 +12,7 @@ for (const [n, p] of Object.entries(pre)) {
 // 2. sidehovedets temablok er ens i alle seks sider (ellers blinker en side, eller SAEM virker kun nogle steder)
 const blokke = new Map();
 for (const f of ["index", "overblik", "backlog", "billeder", "gaest-wifi", "vaelger"]) {
-  const s = les(f + ".html"), i = s.indexOf("(function(){var e=document.documentElement,m=false;"), j = s.indexOf("})();", i) + 5;
+  const s = les(f + ".html"), i = s.indexOf("(function(){var e=document.documentElement,m=false,g=false;"), j = s.indexOf("})();", i) + 5;
   blokke.set(f, s.slice(i, j));
 }
 t("sidehovedets temablok (farver og SAEM-klasse) er bogstavelig ens i alle seks sider", new Set(blokke.values()).size === 1 && [...blokke.values()][0].length > 200, [...blokke].map(([k, v]) => k + ":" + v.length).join(" "));

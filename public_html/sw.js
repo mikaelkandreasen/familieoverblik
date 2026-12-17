@@ -8,7 +8,7 @@
 // kun naar nettet svigter. Bump foerst CACHE, naar SHELL-LISTEN selv aendrer
 // sig — altsaa naar en fil kommer til eller falder fra — saa de gamle
 // noegler bliver ryddet af activate-handleren.
-const CACHE = "familieoverblik-shell-v8";
+const CACHE = "familieoverblik-shell-v9";
 const SHELL = [
   "./overblik.html",
   "./config.js",

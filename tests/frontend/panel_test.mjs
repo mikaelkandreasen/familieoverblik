@@ -2,7 +2,7 @@ import fs from "fs";
 const ROD = new URL("../../", import.meta.url).pathname;
 const T=[]; const t=(n,ok,x="")=>{T.push(ok);console.log(ok?"ok  ":"FEJL",n,ok?"":x)};
 const tick = () => new Promise(r => setImmediate(r));
-const blok = fs.readFileSync("/tmp/temaov3_block.js", "utf8") .replace("\ntemaValgAnvend(temaValg, false);\n", "\n") + "; return { lysPaaMoerk, afledPanelFarver, temaAnvend, hentTema, kontrastFor, TEMA_AFLEDT, TEMA_NOEGLER };";
+const blok = fs.readFileSync("/tmp/temaov3_block.js", "utf8") .replace("\ntemaValgAnvend(temaValg, false);\n", "\n").replace("\npaletteAnvend(palette, false);\n", "\n") + "; return { lysPaaMoerk, afledPanelFarver, temaAnvend, hentTema, kontrastFor, TEMA_AFLEDT, TEMA_NOEGLER };";
 function bygg(svar){
   const props = {}; const lager = {};
   const document = { documentElement: { style: { setProperty: (k, v) => { props[k] = v; }, removeProperty: k => { delete props[k]; } } } };
