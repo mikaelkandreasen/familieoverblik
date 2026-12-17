@@ -47,4 +47,5 @@ for (const f of ["overblik", "index", "gaest-wifi"]) {
 }
 t("felter og valg får tekstfarve og baggrund fra temaet i saem.css", /html\.saem select,html\.saem textarea\{color:var\(--ink\);background-color:var\(--card\)\}/.test(les("saem.css")));
 t("aftenvægten (efter kl. 18) bruger kortets farve som flade, ikke fast hvid", /body\.aftenvaegt \.today\{\s*--panel:var\(--card/.test(les("overblik.html")));
+t("knapreglerne (.now) udelukker dagkolonnen «I dag» (.d5.now) i både lys og mørk", /html\.saem \.now:not\(\.d5\),/.test(les("saem.css")) && /saem-moerk \.now:not\(\.d5\),/.test(les("saem.css")) && !/saem-moerk \.now[,{]/.test(les("saem.css")));
 console.log(T.filter(Boolean).length + "/" + T.length); process.exit(T.every(Boolean) ? 0 : 1);

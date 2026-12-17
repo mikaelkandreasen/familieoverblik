@@ -16,6 +16,13 @@ dine data og indstillinger. Se afsnittet «Versioner og opdatering» i `LOKAL-GU
 > Udgaverne **1.0.0 til 1.8.0** blev ikke udgivet enkeltvis. De er samlet bagud ud fra rækkefølgen, funktionerne
 > blev bygget i (november 2026). Fra 2.0.0 skrives hver udgave her, når den laves.
 
+## [3.21.1] – 2026-12-17
+
+**Opdatering fra 3.21.0:** push, vent på grøn kørsel i Actions, tryk Redeploy, og genindlæs siden to gange.
+
+### Rettet
+- **«De næste 5 dage»: dagens kolonne var en guldfarvet kasse med ulæselig tekst.** Reglen for den lille «I dag»-knap (guld i mørk tilstand, navy i lys) ramte også dagens kolonne, fordi den bruger samme klassenavn. Reglen gælder nu kun knapperne.
+
 ## [3.21.0] – 2026-12-16
 
 **Opdatering fra 3.20.x:** push, vent på grøn kørsel i Actions, tryk Redeploy, og genindlæs siden to gange. Der kommer tre nye PHP-filer (`log.php`, `helbred.php`, `ugeplan-lib/admin.php`) og et logo (`logo/`). Der skal ikke ændres noget i dine indstillinger.

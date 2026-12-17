@@ -43,7 +43,7 @@ html.saem .today h2::after{content:none}
 html.saem .today{border-top:3px solid var(--saem-guld)}
 
 /* Knapper og valg: navy med guld, som SAEMs egne. */
-html.saem .now,html.saem .fod-fast{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+html.saem .now:not(.d5),html.saem .fod-fast{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 html.saem .fod-knap,html.saem .pil{border-color:var(--rule-soft)}
 html.saem .fod-knap:hover,html.saem .pil:hover{border-color:var(--saem-guld-moerk)}
 html.saem.saem-moerk .fod-knap:hover,html.saem.saem-moerk .pil:hover{border-color:var(--saem-guld)}
@@ -63,7 +63,7 @@ html.saem input:not([type=checkbox]):not([type=radio]):not([type=range]):not([ty
 html.saem ::placeholder{color:var(--ink-faint);opacity:1}
 
 /* Mørk tilstand: primærknappen er guld med navy tekst (brandguiden). */
-html.saem.saem-moerk .now,html.saem.saem-moerk .fod-fast,html.saem.saem-moerk .fo-sider-knap{background:var(--saem-guld);color:#0b1f3a;border-color:var(--saem-guld)}
+html.saem.saem-moerk .now:not(.d5),html.saem.saem-moerk .fod-fast,html.saem.saem-moerk .fo-sider-knap{background:var(--saem-guld);color:#0b1f3a;border-color:var(--saem-guld)}
 
 /* Opsætning som admin (saem-admin): sidehoved, helbred, log, sidefod. Status er altid tekst + farve, aldrig kun farve. */
 html.saem .ops-hoved{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--panel);color:var(--panel-ink);padding:12px 16px;border-bottom:3px solid var(--saem-guld);margin:0 0 16px}
